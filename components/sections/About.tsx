@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import { Download, Sparkles, CheckCircle2 } from "lucide-react";
 import { media } from "@/content/media";
 import { GitHubContributions } from "@/components/ui/GitHubContributions";
+import { SmartImage } from "@/components/ui/SmartImage";
 
 export function About() {
   const skills = {
@@ -24,9 +25,11 @@ export function About() {
           className="space-y-4 h-fit"
         >
           <div className="overflow-hidden bg-ink-soft">
-            <img
+            <SmartImage
               src={media.closer.poster}
               alt="Joshua Wayman A. Arabejo"
+              sizes="(min-width: 1024px) 340px, 100vw"
+              quality={90}
               className="block h-auto w-full object-cover transition-transform duration-700 hover:scale-105"
             />
           </div>
@@ -192,9 +195,11 @@ export function About() {
 
         {/* Right Column: Flat Setup Photo */}
         <div className="overflow-hidden bg-ink-soft">
-          <img
+          <SmartImage
             src="/images/setup.jpg"
             alt="Joshua's Workspace Setup"
+            sizes="(min-width: 1280px) 760px, (min-width: 1024px) 60vw, 100vw"
+            quality={90}
             className="w-full h-auto object-cover"
           />
         </div>

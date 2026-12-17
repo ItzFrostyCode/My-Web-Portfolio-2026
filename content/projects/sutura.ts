@@ -2,50 +2,54 @@ import type { Project } from "@/types";
 
 export const sutura: Project = {
   id: "sutura",
-  index: "08",
+  index: "01",
   title: "SUTURA",
-  subtitle: "Tailoring Shop SaaS & Digital Measurement Vault",
+  subtitle: "A Web-Based Tailoring Shop Tracker System",
   category: "Ongoing Thesis",
   role: "Lead SaaS Architect & Full-Stack Developer",
-  status: "Active Thesis / In Development",
+  status: "Capstone Approved / SaaS Version In Development",
   description:
-    "Full-stack multi-tenant SaaS platform for tailoring shops in Davao City — integrating Davao map shop discovery, tiered subscriptions, digital body measurement vaults, a 13-stage real-time garment production tracker, and multi-role dashboards.",
+    "BSIT capstone at STI College Davao, now being continued as a SaaS product — a multi-tenant platform that helps Davao City tailoring shops get discovered on a map, manage Basic / Pro / Premium subscriptions, record customer measurements, and track every order from placement to pickup, with dashboards for five user roles.",
   problem:
-    "Traditional tailoring businesses in Davao City rely on physical paper logbooks for body measurements, leading to lost records, improper garment sizing, lack of order progress transparency, and communication breakdowns during repair and custom order workflows.",
+    "Tailoring shops in Davao City are hard to find online, and most still run on paper logbooks and text messages. Measurements get lost, customers keep asking \"is it ready yet?\", deposits and balances are tracked by memory, and owners have no clear view of sales, staff output, or outstanding payments.",
   solution:
-    "Architected a full-stack multi-tenant web platform connecting tailoring shop owners, staff, and customers with interactive Davao City map navigation, 25+ parameter digital measurement vaults, a 13-stage production status pipeline with automated SMS/email alerts, and role-based operational dashboards.",
+    "Built a full-stack, multi-tenant web platform: customers find verified shops through map and garment-based search and follow their order with a tracking code; shop owners run their storefront, services, branches, staff, and payments; and a system admin approves shops, verifies branch locations, and monitors subscriptions. Measurements, quotations, payments, SMS alerts, and audit logs all live in one system.",
   funFact:
-    "Features a comprehensive 13-stage garment production lifecycle (from Order Received to Fitting and Pickup) and digitizes over 25+ body measurement parameters into encrypted customer profiles!",
+    "Enforces a \"No Deposit, No Cut\" rule in code — an order can't enter production until its measurements are recorded and the required 50% / 100% payment is verified, even if someone tries to jump the status straight to a later stage.",
   stack: [
-    "Next.js",
-    "React",
+    "Next.js 16",
+    "React 19",
     "TypeScript",
-    "Tailwind CSS",
+    "Tailwind CSS 4",
     "Zustand",
-    "Laravel (PHP)",
-    "PostgreSQL (Supabase)",
+    "Laravel 12 (PHP)",
+    "Laravel Sanctum",
+    "MySQL",
+    "Leaflet Maps",
+    "Semaphore SMS",
     "Cloudflare R2",
-    "RESTful APIs",
-    "Google Maps / Mapbox API",
-    "Twilio / SMS Gateway"
+    "Google OAuth",
+    "Recharts",
   ],
-  image: "/media/projects/sutura.jpg",
+  image: "/media/projects/sutura-cover.jpg",
   demoImage: "/media/projects/sutura.jpg",
   screenshots: [
     "/media/projects/sutura.jpg"
   ],
   contributions: [
-    "Architected multi-tenant database schema on PostgreSQL (Supabase) isolating data across registered Davao tailoring shop accounts.",
-    "Designed structured digital body measurement vault storing 25+ tailored parameters (Chest, Waist, Hip, Inseam, Shoulder, Sleeve, etc.) to eliminate paper logbooks.",
-    "Engineered 13-stage garment production status tracking pipeline (Order Received → Measurement → Cutting → Sewing → Fitting → Pickup) with real-time progress monitoring.",
-    "Integrated automated SMS/email notification engine notifying customers instantly as their custom garment transitions through each production stage.",
-    "Developed Davao City map-based shop discovery enabling customers to filter verified tailors by location, availability, and garment specialization (Filipiniana, Barong, Gowns, Uniforms, Alterations).",
-    "Built dedicated role-based dashboards for System Admins (shop approvals, subscription tiers), Shop Owners (revenue analytics, catalog management), Tailoring Staff (production queues), and Customers (order tracking).",
-    "Integrated Cloudflare R2 object storage for high-performance delivery of shop logos, storefront banners, gallery portfolios, and garment progress photos."
+    "Designed the multi-tenant Laravel 12 REST API (78 controllers, 60+ models) with Sanctum authentication and role-based access for System Admin, Shop Owner, Branch Manager, Tailor Staff, and Customer.",
+    "Built the shop onboarding flow: multi-step application with ID, selfie (face-match check), permits, and GCash proof of payment, then admin review — approve, request changes, or reject — which issues the shop login automatically.",
+    "Implemented Basic / Pro / Premium subscription plans with monthly or yearly billing, free trials, and plan limits that lock extra branches, staff, services, and designs until the owner upgrades.",
+    "Developed map-based shop discovery on Leaflet with garment, area, and specialization filters, admin-verified branch pins, shop profiles, and route directions for Davao City.",
+    "Engineered the order lifecycle — appointments, walk-in and online orders, versioned quotations, group/roster orders, repair-only pipeline, and a customer-facing tracking code — with the \"No Deposit, No Cut\" production gate.",
+    "Created versioned digital measurement profiles per customer and service, replacing paper logbooks and keeping every edit auditable.",
+    "Built the GCash proof-of-payment workflow (upload, lock, approve or reject), downpayment and balance ledgers, downloadable receipts, and an audit log of sensitive actions.",
+    "Wired up an SMS outbox with approval, per-shop daily caps, and a test-number allowlist, plus email notifications, so customers are alerted as their garment moves through production.",
+    "Delivered analytics dashboards for admins and shop owners — subscription activity, monthly sales, outstanding balances, and staff productivity — with Excel export, and Cloudflare R2 for shop and garment images.",
   ],
   metrics: [
-    { value: "25+", label: "BODY PARAMETERS", subtext: "Structured digital measurement vault" },
-    { value: "13 Stages", label: "PRODUCTION PIPELINE", subtext: "Real-time order status tracking" },
-    { value: "4 Roles", label: "RBAC ARCHITECTURE", subtext: "Admin, Owner, Staff, & Customer portals" }
+    { value: "5 Roles", label: "RBAC ARCHITECTURE", subtext: "Admin, Owner, Branch Manager, Staff & Customer" },
+    { value: "3 Tiers", label: "SUBSCRIPTION PLANS", subtext: "Basic, Pro & Premium with enforced plan limits" },
+    { value: "60+", label: "DATA MODELS", subtext: "Orders, payments, measurements, SMS & audit logs" }
   ]
 };

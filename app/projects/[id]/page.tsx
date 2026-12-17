@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowLeft, ArrowRight, ExternalLink, SquareCode } from "lucide-react";
 import { projects } from "@/content/projects";
 import type { Project } from "@/types";
+import { SmartImage } from "@/components/ui/SmartImage";
 
 interface PageProps {
   params: Promise<{ id: string }>;
@@ -70,14 +71,17 @@ export default async function ProjectCaseStudyPage({ params }: PageProps) {
 
       {/* Full-Bleed Viewport Hero Image Banner Container (100% Width Edge-to-Edge) */}
       <div className="w-full relative my-10 overflow-hidden rounded-none border-y border-line bg-ink-soft shadow-2xl">
-        <div className="relative min-h-[360px] sm:min-h-[520px] max-h-[720px] w-full flex items-center justify-center p-0 group overflow-hidden bg-ink">
+        <div className="relative min-h-[360px] sm:min-h-[520px] max-h-[720px] w-full flex items-start justify-center p-0 group overflow-hidden bg-ink">
           {project.image && project.image.trim() !== "" ? (
             /* Clear, Full-Visibility Centered Image Showcase (No Dimming / Dark Overlays or Overlay Text) */
-            <div className="relative w-full h-full flex items-center justify-center p-2 sm:p-4 min-h-[360px] sm:min-h-[520px]">
-              <img
+            <div className="relative w-full h-full flex items-start justify-center p-2 sm:p-4 min-h-[360px] sm:min-h-[520px]">
+              <SmartImage
                 src={project.image}
                 alt={project.title}
-                className="max-h-[650px] w-full object-contain object-center transition-transform duration-700 group-hover:scale-[1.01]"
+                sizes="100vw"
+                quality={90}
+                preload
+                className="h-auto max-h-[650px] w-full object-contain object-top transition-transform duration-700 group-hover:scale-[1.01]"
               />
             </div>
           ) : (
@@ -323,9 +327,11 @@ export default async function ProjectCaseStudyPage({ params }: PageProps) {
                       </span>
                     </div>
                     <div className="relative overflow-hidden rounded-xl border border-line/40 bg-ink">
-                      <img
+                      <SmartImage
                         src={imgSrc}
                         alt={`${project.title} screenshot ${idx + 1}`}
+                        sizes="(min-width: 672px) 672px, 100vw"
+                        quality={90}
                         className="max-w-2xl w-full h-auto object-contain mx-auto transition-transform duration-700 group-hover:scale-[1.01] [image-rendering:-webkit-optimize-contrast]"
                       />
                     </div>

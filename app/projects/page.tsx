@@ -3,7 +3,7 @@ import { ArrowLeft } from "lucide-react";
 import { Projects } from "@/components/sections/Projects";
 
 export const metadata = {
-  title: "Work & Project Showcase — Joshua Arabejo",
+  title: "Projects — Joshua Arabejo",
   description: "Browse all full-stack web applications, custom management software, and UI/UX projects built by Joshua Arabejo.",
 };
 

@@ -10,7 +10,7 @@ const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "
 
 export function GitHubContributions() {
   const [selectedYear, setSelectedYear] = useState<Year>("2026");
-  const [totalCount, setTotalCount] = useState<number>(0);
+  const [totalCount, setTotalCount] = useState<number | null>(null);
   const [weeksData, setWeeksData] = useState<number[][]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const githubLink = socials.find((s) => s.id === "github")?.href || "https://github.com/ItzFrostyCode";
@@ -68,7 +68,11 @@ export function GitHubContributions() {
             <span>GitHub contributions</span>
           </div>
           <h3 className="display text-2xl text-cream sm:text-3xl transition-opacity duration-300">
-            {totalCount} {totalCount === 1 ? "contribution" : "contributions"} in {selectedYear}
+            {totalCount === null
+              ? loading
+                ? "Loading contributions…"
+                : `Contributions in ${selectedYear}`
+              : `${totalCount} ${totalCount === 1 ? "contribution" : "contributions"} in ${selectedYear}`}
           </h3>
         </div>
 

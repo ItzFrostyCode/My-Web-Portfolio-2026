@@ -1,102 +1,111 @@
-"use client";
-
-import { useEffect, useRef } from "react";
-import dynamic from "next/dynamic";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { motion } from "framer-motion";
+import type { CSSProperties } from "react";
+import Image from "next/image";
+import {
+  Braces,
+  CodeXml,
+  Component,
+  LayoutDashboard,
+  MousePointer2,
+  Palette,
+  PenTool,
+  Smartphone,
+  type LucideIcon,
+} from "lucide-react";
 import { KineticText } from "@/components/ui/KineticText";
-import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
-
-gsap.registerPlugin(ScrollTrigger);
-
-const HeroScrub = dynamic(
-  () => import("@/components/canvas/HeroScrub").then((m) => m.HeroScrub),
-  { ssr: false }
-);
 
 /**
- * Pinned, scroll-scrubbed hero:
- * 300vh scroll distance drives one full 360° orbit of the hero video.
- * Massive kinetic typography reveals letter-by-letter on load.
+ * Icons orbiting the portrait. Positions are percentages of the hero so they hug the
+ * edges on phones (clear of the face + the bottom dock) and spread out on wider screens.
+ * `f` offsets the float animation so they don't all bob in sync.
+ */
+const ICONS: { Icon: LucideIcon; pos: string; f: string }[] = [
+  { Icon: CodeXml, pos: "top-[8%] left-[5%] sm:left-[14%]", f: "-0s" },
+  { Icon: Palette, pos: "top-[26%] right-[5%] sm:right-[15%]", f: "-1.5s" },
+  { Icon: PenTool, pos: "top-[44%] left-[3%] sm:left-[7%]", f: "-3s" },
+  { Icon: LayoutDashboard, pos: "top-[6%] right-[22%] hidden sm:flex sm:right-[24%]", f: "-4.5s" },
+  { Icon: Smartphone, pos: "top-[62%] right-[3%] sm:top-[48%] sm:right-[8%]", f: "-2s" },
+  { Icon: Braces, pos: "top-[66%] left-[9%] hidden sm:flex sm:left-[15%]", f: "-5s" },
+  { Icon: MousePointer2, pos: "top-[70%] right-[16%] hidden lg:flex", f: "-3.5s" },
+  { Icon: Component, pos: "top-[26%] left-[24%] hidden lg:flex", f: "-1s" },
+];
+
+/**
+ * Hero: portrait banner, name, one-line role, and floating icons.
+ * Server-rendered markup + CSS-only animations, so it is visible on first paint on any
+ * connection. The banner is a single ~35 KB still (next/image serves AVIF/WebP).
  */
 export function Hero() {
-  const sectionRef = useRef<HTMLElement>(null);
-  const stickyRef = useRef<HTMLDivElement>(null);
-  const titleRef = useRef<HTMLDivElement>(null);
-  const reduced = usePrefersReducedMotion();
-
-  // Title remains steady on scroll (no drift or transparency fade)
-
   return (
-    <section ref={sectionRef} id="top" className="relative h-[300vh]">
-      <div ref={stickyRef} className="sticky top-0 h-screen overflow-hidden">
-        <HeroScrub triggerRef={sectionRef} />
+    <section
+      id="top"
+      className="relative flex min-h-[calc(100svh-5rem)] flex-col items-center justify-start overflow-hidden px-4 pb-28 pt-0 sm:px-6 md:pb-10"
+    >
+      <div className="hero-ambient absolute inset-0" aria-hidden />
 
-        {/* Emerald edge vignette — dims the backlight across the whole frame, not just edges */}
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(5,5,5,0.35)_0%,rgba(5,5,5,0.45)_45%,rgba(5,5,5,0.9)_100%)]" />
-
+      {/*
+        Portrait. Shown at full brightness (no dark overlays) and never larger than its
+        native 1280px, so it stays as sharp as the source allows. It sits in its own box
+        above the text, so the name never covers the clothes or hands. Only the edges
+        fade out, via a mask, to blend into the page.
+      */}
+      <div className="relative aspect-[3/4] min-h-[18rem] max-h-[calc(100svh_-_23rem)] w-full portrait:sm:max-w-xl sm:landscape:aspect-[101/50] sm:landscape:max-h-none sm:landscape:min-h-0 sm:landscape:max-w-[min(80rem,max(40rem,calc((100svh_-_14rem)*2.02)))]">
         <div
-          ref={titleRef}
-          className="will-transform relative z-10 flex h-full flex-col items-center justify-end sm:justify-center px-4 sm:px-6 pt-16 sm:pt-0 pb-16 sm:pb-8 text-center mt-[50px] sm:mt-[200px]"
+          className="absolute inset-0"
+          style={{
+            WebkitMaskImage:
+              "linear-gradient(to right, transparent, #000 16%, #000 84%, transparent), linear-gradient(to bottom, #000 82%, transparent 100%)",
+            maskImage:
+              "linear-gradient(to right, transparent, #000 16%, #000 84%, transparent), linear-gradient(to bottom, #000 82%, transparent 100%)",
+            WebkitMaskComposite: "source-in",
+            maskComposite: "intersect",
+          }}
         >
-          <motion.p
-            className="eyebrow mb-3 sm:mb-6"
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.1, duration: 0.8 }}
-          >
-            Portfolio — 2026
-          </motion.p>
-
-          <KineticText
-            text="JOSHUA WAYMAN A. ARABEJO"
-            className="display justify-center text-[9.5vw] leading-[0.88] text-cream sm:text-[8vw] lg:text-[6.5vw]"
+          <Image
+            src="/media/hero-poster.jpg"
+            alt="Joshua Wayman A. Arabejo"
+            fill
+            preload
+            quality={90}
+            sizes="(min-width: 640px) 1100px, 800px"
+            className="origin-bottom scale-[1.2] object-cover object-[center_bottom] sm:landscape:scale-100"
           />
-
-          <motion.p
-            className="mt-6 max-w-xl text-balance text-sm text-cream [text-shadow:0_2px_10px_rgba(0,0,0,0.85)] sm:text-base font-light"
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 1.4, duration: 1 }}
-          >
-            BSIT Student &amp; UI/UX Web Developer passionate about bringing modern web applications, interactive interfaces, and custom digital tools to life.
-          </motion.p>
-
-          <motion.div
-            className="mt-6 flex flex-wrap justify-center gap-2 font-mono text-[0.7rem] uppercase tracking-wider"
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 1.6, duration: 1 }}
-          >
-            <span className="rounded-full border border-line bg-ink-soft/90 backdrop-blur-md px-3.5 py-1.5 text-cream-dim transition-colors hover:border-emerald-glow/40 hover:text-cream">
-              UI/UX &amp; Prototyping
-            </span>
-            <span className="rounded-full border border-line bg-ink-soft/90 backdrop-blur-md px-3.5 py-1.5 text-cream-dim transition-colors hover:border-emerald-glow/40 hover:text-cream">
-              Web Application Development
-            </span>
-            <span className="rounded-full border border-line bg-ink-soft/90 backdrop-blur-md px-3.5 py-1.5 text-cream-dim transition-colors hover:border-emerald-glow/40 hover:text-cream">
-              Custom Systems &amp; Portals
-            </span>
-          </motion.div>
-
-          <motion.div
-            className="mt-6 sm:mt-10 flex flex-col items-center gap-2"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 2, duration: 1 }}
-            aria-hidden
-          >
-            <span className="eyebrow text-[0.55rem]">Scroll</span>
-            <span className="block h-10 w-px overflow-hidden bg-line">
-              <motion.span
-                className="block h-4 w-px bg-emerald-glow"
-                animate={{ y: [0, 40] }}
-                transition={{ repeat: Infinity, duration: 1.6, ease: "easeInOut" }}
-              />
-            </span>
-          </motion.div>
         </div>
+
+        {/* Icons float around the portrait; positions are % of this box (wider on sm+). */}
+        <div className="absolute inset-0 sm:landscape:-inset-x-[min(14%,calc((100vw_-_100%)/2_-_1rem))]">
+          {ICONS.map(({ Icon, pos, f }, i) => (
+            <span
+              key={i}
+              aria-hidden
+              className={`hero-icon absolute items-center justify-center rounded-full border border-emerald-glow/25 bg-ink/50 text-emerald-glow backdrop-blur-sm h-10 w-10 sm:h-12 sm:w-12 ${
+                pos.includes("hidden") ? "" : "flex"
+              } ${pos}`}
+              style={{ "--d": `${0.6 + i * 0.12}s`, "--f": f } as CSSProperties}
+            >
+              <Icon className="h-4 w-4 sm:h-5 sm:w-5" strokeWidth={1.5} />
+            </span>
+          ))}
+        </div>
+      </div>
+
+      <div className="relative z-10 my-auto -translate-y-6 flex flex-col items-center py-2 text-center sm:-translate-y-10">
+        <KineticText
+          text="JOSHUA WAYMAN A. ARABEJO"
+          mobileBreakAfter={1}
+          className="display justify-center text-[10vw] leading-[0.9] text-cream sm:text-[5.5vw] lg:text-[min(4.2vw,8svh)]"
+        />
+        <p
+          className="rise-in mt-3 text-lg font-medium text-emerald-glow sm:mt-4 sm:text-xl"
+          style={{ "--d": "1s" } as CSSProperties}
+        >
+          Frontend and UI/UX Designer
+        </p>
+        <p
+          className="rise-in mt-2 max-w-xs text-balance text-sm font-normal text-cream sm:mt-2 sm:max-w-xl sm:text-lg"
+          style={{ "--d": "1.2s" } as CSSProperties}
+        >
+          I build modern websites, SaaS products and web apps.
+        </p>
       </div>
     </section>
   );

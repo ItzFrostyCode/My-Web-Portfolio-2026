@@ -78,6 +78,45 @@ body {
   50% { opacity: 1; }
 }
 
+/* Hero entrance — pure CSS (no JS), so the text animates in from first paint
+   instead of staying invisible until the JS bundle downloads and hydrates. */
+@keyframes kinetic-letter {
+  from { transform: translateY(110%) rotate(4deg); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+@keyframes rise-in {
+  from { transform: translateY(16px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.kinetic-letter {
+  display: inline-block;
+  animation: kinetic-letter 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: var(--d, 0s);
+}
+.rise-in {
+  animation: rise-in 1s ease-out both;
+  animation-delay: var(--d, 0s);
+}
+.fade-in {
+  animation: fade-in 1s ease-out both;
+  animation-delay: var(--d, 0s);
+}
+
+/* Hero icons: fade in once, then bob gently forever (--f desyncs each icon). */
+@keyframes float-y {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+.hero-icon {
+  animation:
+    fade-in 0.8s ease-out var(--d, 0s) both,
+    float-y 6s ease-in-out var(--f, 0s) infinite;
+}
+
 /* Film grain overlay */
 .grain::after {
   content: "";
@@ -105,6 +144,7 @@ body {
   *, *::before, *::after {
     animation-duration: 0.001ms !important;
     animation-iteration-count: 1 !important;
+    animation-delay: 0s !important;
     transition-duration: 0.001ms !important;
   }
 }

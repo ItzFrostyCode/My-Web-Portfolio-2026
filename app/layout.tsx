@@ -71,7 +71,8 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" className={`${anton.variable} ${grotesk.variable} ${jetbrains.variable}`}>
-      <body className="grain bg-ink text-cream">
+      {/* suppressHydrationWarning: browser extensions inject attributes (e.g. location="localhost") onto <body> before hydration. */}
+      <body className="grain bg-ink text-cream" suppressHydrationWarning>
         <Header />
         <SmoothScroll>{children}</SmoothScroll>
         <ScrollToTop />

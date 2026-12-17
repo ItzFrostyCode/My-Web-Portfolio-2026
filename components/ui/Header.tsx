@@ -4,13 +4,15 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion } from "framer-motion";
+import NextImage from "next/image";
 
-const FALLBACK_AVATAR = "/media/closer-still.jpg";
+// 176px copy of the portrait (~10 KB): the avatar is 44px, so don't make the browser/optimizer chew on the 2048px original.
+const FALLBACK_AVATAR = "/media/avatar.jpg";
 const PREFERRED_AVATARS = ["/media/me.jpg", "/media/me.png"];
 
 const NAV_ITEMS = [
   { label: "Home", href: "/" },
-  { label: "Work", href: "/projects" },
+  { label: "Projects", href: "/projects" },
   { label: "About", href: "/about" },
   { label: "Contact", href: "/contact" },
 ];
@@ -47,9 +49,13 @@ export function Header() {
       <header className="relative z-40 border-b border-line bg-ink/80 backdrop-blur-md">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-6 py-4">
           <Link href="/" aria-label="Home page">
-            <img
+            <NextImage
               src={avatarSrc}
               alt="Joshua Wayman A. Arabejo"
+              width={88}
+              height={88}
+              unoptimized
+              loading="eager"
               className="h-10 w-10 rounded-full border border-line object-cover sm:h-11 sm:w-11 transition-transform hover:scale-105"
             />
           </Link>
@@ -117,7 +123,7 @@ export function Header() {
             <Link
               key={item.href}
               href={item.href}
-              className={`flex h-10 items-center justify-center rounded-full px-4 font-mono text-[0.7rem] uppercase tracking-wider transition-all duration-300 ${
+              className={`flex h-10 items-center justify-center rounded-full px-2.5 font-mono text-[0.65rem] uppercase tracking-wider transition-all duration-300 min-[400px]:px-4 min-[400px]:text-[0.7rem] ${
                 isActive
                   ? "bg-emerald-glow text-ink font-bold shadow-md"
                   : "text-cream-dim hover:text-cream"

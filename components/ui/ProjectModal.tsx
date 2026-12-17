@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { X, ExternalLink, SquareCode, Laptop, Layers } from "lucide-react";
 import type { Project } from "@/types";
 import { lenisInstance } from "@/components/providers/SmoothScroll";
+import { SmartImage } from "@/components/ui/SmartImage";
 
 interface ProjectModalProps {
   project: Project | null;
@@ -100,9 +101,11 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
                   className="relative max-h-[70vh] w-full rounded-none bg-ink flex flex-col items-center overflow-y-auto border border-line p-2 sm:p-4 overscroll-contain custom-scrollbar"
                   data-lenis-prevent="true"
                 >
-                  <img
+                  <SmartImage
                     src={displayImage}
                     alt={project.title}
+                    sizes="(min-width: 1280px) 1100px, 100vw"
+                    quality={90}
                     className="max-w-full w-full h-auto object-contain object-top mx-auto"
                   />
                 </div>

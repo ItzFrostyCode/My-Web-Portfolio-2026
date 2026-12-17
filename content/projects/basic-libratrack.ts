@@ -2,7 +2,7 @@ import type { Project } from "@/types";
 
 export const basicLibratrack: Project = {
   id: "basic-libratrack",
-  index: "07",
+  index: "09",
   title: "Basic LibraTrack",
   subtitle: "C# WinForms & MySQL Desktop Library Database System",
   category: "School Project",

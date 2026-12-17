@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { UserCheck, Building2, Code2, ArrowRight, CheckCircle2 } from "lucide-react";
+import Link from "next/link";
+import { projects } from "@/content/projects";
 import { lenisInstance } from "@/components/providers/SmoothScroll";
 
 type PersonaKey = "client" | "business" | "recruiter";
@@ -17,60 +19,72 @@ interface PersonaConfig {
   benefits: string[];
   ctaText: string;
   ctaTarget: string;
-  recommendedProjects: string[];
+  recommendedProjects: { title: string; id: string }[];
 }
 
 const personas: Record<PersonaKey, PersonaConfig> = {
   client: {
     id: "client",
-    label: "For Clients & Individuals",
-    badge: "Custom Web Solutions",
+    label: "For Clients",
+    badge: "Websites & Web Apps",
     icon: UserCheck,
-    headline: "Need a high-impact website or custom app for your project?",
+    headline: "Need a website or web app built?",
     description:
-      "I transform your ideas into fast, responsive, and beautifully engineered web applications designed to convert visitors and deliver flawless user experiences.",
+      "I build fast, responsive websites and web apps for individuals and small teams — from personal and business sites to booking and management portals — and work with you from the first idea to launch.",
     benefits: [
-      "Custom responsive design tailored to your brand identity",
-      "Fast turnaround time with clean, maintainable code",
-      "Integrated booking, contact, or management portals",
+      "Responsive design that fits your brand",
+      "Clean, maintainable code and clear communication",
+      "Contact forms, booking, or management portals when you need them",
     ],
     ctaText: "Discuss Your Project",
     ctaTarget: "contact",
-    recommendedProjects: ["SSC STI College Davao", "SUTURA", "VCCC Management System"],
+    recommendedProjects: [
+      { title: "Financial Advisor Website", id: "tobbie-llenado-financial-advisor" },
+      { title: "SSC STI College Davao", id: "ssc-sti-college-davao" },
+      { title: "VCCC Management System", id: "vccc-management-system" },
+    ],
   },
   business: {
     id: "business",
-    label: "For Businesses & Organizations",
-    badge: "Operational Efficiency & ROI",
+    label: "For Businesses",
+    badge: "Systems & Workflows",
     icon: Building2,
-    headline: "Looking to digitize manual workflows or internal operations?",
+    headline: "Still tracking records by hand?",
     description:
-      "I specialize in building custom management systems, inventory trackers, and operational portals that automate manual paper trails, cut costs, and boost productivity.",
+      "I build management systems that replace paper logbooks and spreadsheets — keeping records, tracking, and reports in one place so your team spends less time on paperwork.",
     benefits: [
-      "Digitized record-keeping & audit-ready database logging",
-      "QR code scanning, attendance, and inventory automation",
-      "Custom analytics dashboards with automated Excel export",
+      "Digital records with an audit trail",
+      "QR code scanning, attendance, and membership or borrowing tracking",
+      "Dashboards and reports you can export to Excel",
     ],
-    ctaText: "Schedule Operations Consultation",
+    ctaText: "Talk About Your Workflow",
     ctaTarget: "contact",
-    recommendedProjects: ["Gym Membership System", "LibraTrack", "SecureLend"],
+    recommendedProjects: [
+      { title: "SUTURA", id: "sutura" },
+      { title: "Gym Subscription Membership System", id: "gym-subscription-membership-system" },
+      { title: "LibraTrack", id: "libratrack" },
+    ],
   },
   recruiter: {
     id: "recruiter",
-    label: "For Recruiters & Tech Leads",
-    badge: "Full-Stack Skills & Code Quality",
+    label: "For Recruiters",
+    badge: "Full-Stack Developer",
     icon: Code2,
-    headline: "Hiring a proactive Full-Stack Developer or IT Associate?",
+    headline: "Looking for a full-stack developer or IT associate?",
     description:
-      "4th-year IT student with proven hands-on experience in Next.js, TypeScript, C#, Java, Laravel, and MySQL. Strong problem-solver dedicated to clean architecture and continuous learning.",
+      "I'm a 4th-year BSIT student in Davao City with hands-on experience in Next.js, TypeScript, Laravel, MySQL, C#, and Java, building projects end to end — from database design to deployment.",
     benefits: [
-      "Proven track record delivering 8+ real-world projects",
-      "Solid understanding of OOP, MVC, REST APIs, & SaaS architecture",
-      "Ready for immediate hire (remote, hybrid, or local Davao City)",
+      `${projects.length} projects built, including a thesis-level SaaS platform`,
+      "Comfortable with OOP, MVC, REST APIs, and multi-tenant architecture",
+      "Open to internships and entry-level roles — remote, hybrid, or in Davao City",
     ],
-    ctaText: "Download Resume / Contact",
+    ctaText: "See My Resume",
     ctaTarget: "about",
-    recommendedProjects: ["SUTURA Thesis", "SecureLend Java Engine", "SSC STI Portal"],
+    recommendedProjects: [
+      { title: "SUTURA", id: "sutura" },
+      { title: "SecureLend", id: "securelend" },
+      { title: "SSC STI College Davao", id: "ssc-sti-college-davao" },
+    ],
   },
 };
 
@@ -94,13 +108,13 @@ export function PersonaSwitcher() {
       {/* Section Header */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
         <div>
-          <p className="eyebrow mb-3">Tailored Solutions</p>
+          <p className="eyebrow mb-3">Work With Me</p>
           <h2 className="display text-4xl text-cream sm:text-6xl lg:text-7xl">
-            How Can I Help You Build?
+            How Can I Help?
           </h2>
         </div>
         <p className="max-w-md text-xs sm:text-sm text-cream-dim leading-relaxed">
-          Select your role below to view custom solutions, operational benefits, and relevant project highlights.
+          Choose what describes you to see how I can help and which projects to look at first.
         </p>
       </div>
 
@@ -180,26 +194,26 @@ export function PersonaSwitcher() {
           {/* Right: Recommended Showcase List */}
           <div className="lg:col-span-5 space-y-6 lg:border-l lg:border-line lg:pl-12">
             <p className="font-mono text-xs uppercase tracking-widest text-emerald-glow font-bold">
-              Key Project Highlights
+              Projects to Look At
             </p>
 
             <div className="divide-y divide-line border-y border-line">
-              {current.recommendedProjects.map((proj, i) => (
-                <button
-                  key={i}
-                  onClick={handleCtaClick("projects")}
+              {current.recommendedProjects.map((proj) => (
+                <Link
+                  key={proj.id}
+                  href={`/projects/${proj.id}`}
                   className="flex w-full items-center justify-between py-4 text-left group transition-colors hover:text-emerald-glow"
                 >
                   <span className="font-sans text-base text-cream font-medium group-hover:text-emerald-glow transition-colors">
-                    {proj}
+                    {proj.title}
                   </span>
                   <span className="font-mono text-xs text-cream-dim group-hover:text-emerald-glow flex items-center gap-1 transition-colors">
                     <span>View</span>
                     <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
                   </span>
-                </button>
+                </Link>
               ))}
-            </div>
+              </div>
           </div>
         </motion.div>
       </AnimatePresence>

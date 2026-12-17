@@ -9,6 +9,15 @@ import { cn } from "@/lib/utils";
 gsap.registerPlugin(ScrollTrigger);
 
 const FRAME_COUNT = 96;
+/** How long to wait for metadata before handing the file to the real <video> element. */
+const PROBE_TIMEOUT_MS = 20000;
+/** A single seek that takes longer than this means the network can't feed frame extraction. */
+const SEEK_TIMEOUT_MS = 5000;
+/** If the first few frames average slower than this, extraction would take too long. */
+const MAX_AVG_FRAME_MS = 250;
+/** Fetching just the (faststart) metadata taking longer than this means high latency:
+ *  96 sequential seeks would each pay it, so skip extraction entirely. */
+const MAX_PROBE_MS = 800;
 
 type Mode = "loading" | "frames" | "video" | "fallback";
 
@@ -23,7 +32,12 @@ interface HeroScrubProps {
  *  1. "frames"  — extract 96 frames to ImageBitmaps, scrub with cross-fade
  *                 interpolation (requires CORS-readable video).
  *  2. "video"   — seek-scrubbed <video> element (works without CORS).
- *  3. "fallback" — ambient emerald void if no source is reachable.
+ *  3. "fallback" — nothing to do: the server-rendered poster frame (in Hero) stays visible.
+ *
+ * Slow / high-latency networks: nothing here gives up on the video. A stalled probe or
+ * extraction degrades to seek-scrub <video> mode (which keeps downloading and fades in
+ * once it has a frame), and abandoned probe downloads are aborted so they don't compete
+ * with the rest of the page for bandwidth.
  */
 export function HeroScrub({ triggerRef }: HeroScrubProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -41,6 +55,7 @@ export function HeroScrub({ triggerRef }: HeroScrubProps) {
   //  • createImageBitmap is unreliable on older WebKit
   useEffect(() => {
     let cancelled = false;
+    const probes = new Set<HTMLVideoElement>();
     const sources = [media.heroOrbit.local, media.heroOrbit.remote].filter(Boolean);
 
     /** Returns true if we should skip the canvas/frame path and go straight to video. */
@@ -52,17 +67,36 @@ export function HeroScrub({ triggerRef }: HeroScrubProps) {
       );
     };
 
+    /** Stop a probe element's download and free its decoder. */
+    const release = (v: HTMLVideoElement) => {
+      probes.delete(v);
+      v.onloadedmetadata = null;
+      v.onerror = null;
+      v.removeAttribute("src");
+      v.load();
+    };
+
+    /** True on 2g/3g or Data Saver, where 96 sequential seeks would crawl. */
+    const isSlowConnection = () => {
+      const c = (navigator as Navigator & {
+        connection?: { saveData?: boolean; effectiveType?: string };
+      }).connection;
+      return Boolean(c?.saveData) || ["slow-2g", "2g", "3g"].includes(c?.effectiveType ?? "");
+    };
+
     const probe = (src: string, withCors: boolean) =>
       new Promise<HTMLVideoElement>((resolve, reject) => {
         const v = document.createElement("video");
+        probes.add(v);
         if (withCors) v.crossOrigin = "anonymous";
         v.muted = true;
         v.playsInline = true;
         v.preload = "metadata"; // "metadata" is respected by iOS; "auto" is not
-        // Safety: iOS sometimes never fires loadedmetadata — give it 6 s max.
-        const timer = setTimeout(() => reject(new Error("timeout")), 6000);
+        // Metadata can be slow (high latency) or, on iOS, never fire. Reject with "timeout"
+        // so the caller can fall back to the real <video> element instead of giving up.
+        const timer = setTimeout(() => { release(v); reject(new Error("timeout")); }, PROBE_TIMEOUT_MS);
         v.onloadedmetadata = () => { clearTimeout(timer); resolve(v); };
-        v.onerror = () => { clearTimeout(timer); reject(new Error("unreachable")); };
+        v.onerror = () => { clearTimeout(timer); release(v); reject(new Error("unreachable")); };
         v.src = src;
       });
 
@@ -75,18 +109,30 @@ export function HeroScrub({ triggerRef }: HeroScrubProps) {
       off.height = Math.round((video.videoHeight || 900) * scale);
       const octx = off.getContext("2d")!;
       const frames: ImageBitmap[] = [];
-      for (let i = 0; i < FRAME_COUNT; i++) {
-        if (cancelled) return null;
-        const t = (i / (FRAME_COUNT - 1)) * Math.max(duration - 0.05, 0);
-        await seek(video, t);
-        octx.drawImage(video, 0, 0, off.width, off.height);
-        frames.push(await createImageBitmap(off)); // throws if canvas is tainted
+      const started = performance.now();
+      try {
+        for (let i = 0; i < FRAME_COUNT; i++) {
+          if (cancelled) { frames.forEach((f) => f.close()); return null; }
+          const t = (i / (FRAME_COUNT - 1)) * Math.max(duration - 0.05, 0);
+          await seek(video, t, SEEK_TIMEOUT_MS); // rejects if the network stalls
+          octx.drawImage(video, 0, 0, off.width, off.height);
+          frames.push(await createImageBitmap(off)); // throws if canvas is tainted
+          // High latency: each seek is a round trip. If the first frames are slow, bail
+          // to seek-scrub video mode rather than spending a minute extracting.
+          if (i === 2 && (performance.now() - started) / 3 > MAX_AVG_FRAME_MS) {
+            throw new Error("slow-extraction");
+          }
+        }
+      } catch (err) {
+        frames.forEach((f) => f.close());
+        throw err;
       }
       return frames;
     };
 
     (async () => {
-      const mobile = isMobileOrIOS();
+      // Mobile/iOS and slow connections skip frame extraction and scrub the <video> directly.
+      const mobile = isMobileOrIOS() || isSlowConnection();
 
       for (const src of sources) {
         // On mobile: skip canvas/frame extraction entirely — go straight to video seek.
@@ -98,15 +144,32 @@ export function HeroScrub({ triggerRef }: HeroScrubProps) {
               setMode("video");
               return;
             }
-          } catch {
-            // try next source
+          } catch (err) {
+            // Slow, not broken: let the real <video> element keep loading it.
+            if (!cancelled && (err as Error).message === "timeout") {
+              setVideoSrc(src);
+              setMode("video");
+              return;
+            }
+            // unreachable → try next source
           }
           continue;
         }
 
         // Desktop: try full frame extraction first.
         try {
+          const probeStart = performance.now();
           const video = await probe(src, true);
+          if (performance.now() - probeStart > MAX_PROBE_MS) {
+            // High latency: go straight to seek-scrub <video> (no wasted extraction traffic).
+            release(video);
+            if (!cancelled) {
+              setVideoSrc(src);
+              setMode("video");
+              return;
+            }
+            continue;
+          }
           try {
             const frames = await extract(video);
             if (frames && !cancelled) {
@@ -115,15 +178,22 @@ export function HeroScrub({ triggerRef }: HeroScrubProps) {
               return;
             }
           } catch {
-            // CORS-tainted or bitmap failure → fall back to seek-scrub
+            // CORS-tainted, bitmap failure, stalled seek or slow network → seek-scrub video
             if (!cancelled) {
               setVideoSrc(src);
               setMode("video");
               return;
             }
+          } finally {
+            release(video);
           }
-        } catch {
-          // source unreachable — try next
+        } catch (err) {
+          // Metadata too slow → hand over to the real <video>; unreachable → try next source
+          if (!cancelled && (err as Error).message === "timeout") {
+            setVideoSrc(src);
+            setMode("video");
+            return;
+          }
         }
       }
       if (!cancelled) setMode("fallback");
@@ -131,6 +201,7 @@ export function HeroScrub({ triggerRef }: HeroScrubProps) {
 
     return () => {
       cancelled = true;
+      probes.forEach(release);
       framesRef.current.forEach((f) => f.close());
       framesRef.current = [];
     };
@@ -205,10 +276,17 @@ export function HeroScrub({ triggerRef }: HeroScrubProps) {
   }, [mode]);
 
   // 3b) Fade the real content in smoothly once it's ready, instead of popping in.
+  // Frames are decoded already; a <video> only reveals once it has a frame to show
+  // (onLoadedData below), so slow networks keep the poster instead of a black box.
   useEffect(() => {
-    if (mode !== "frames" && mode !== "video") return;
-    const id = requestAnimationFrame(() => setRevealed(true));
-    return () => cancelAnimationFrame(id);
+    if (mode === "frames") {
+      const id = requestAnimationFrame(() => setRevealed(true));
+      return () => cancelAnimationFrame(id);
+    }
+    if (mode === "video") {
+      const v = videoElRef.current;
+      if (v && v.readyState >= 2) setRevealed(true); // already loaded (e.g. from cache)
+    }
   }, [mode]);
 
   // 4) Seek loop for video mode (no CORS needed).
@@ -247,9 +325,8 @@ export function HeroScrub({ triggerRef }: HeroScrubProps) {
 
   return (
     <div className="absolute inset-0">
-      {/* Ambient backdrop — present from first paint so there's nothing to "pop" in from. */}
-      <div className="hero-ambient absolute inset-0" />
-
+      {/* Poster + ambient backdrop live in <Hero> so they're server-rendered; this layer
+          only holds the video/canvas that fades in over them. */}
       {mode === "video" && videoSrc ? (
         <video
           ref={videoElRef}
@@ -258,7 +335,10 @@ export function HeroScrub({ triggerRef }: HeroScrubProps) {
           playsInline
           // webkit-playsinline is needed for older iOS (pre-10) in-browser playback
           {...({ "webkit-playsinline": "true" } as Record<string, string>)}
-          preload="metadata"
+          // "auto" lets the browser keep downloading the whole file, so seeks while scrubbing
+          // hit the buffer instead of making a network round trip each time.
+          preload="auto"
+          onLoadedData={() => setRevealed(true)}
           aria-hidden
           tabIndex={-1}
           className={cn(
@@ -281,12 +361,20 @@ export function HeroScrub({ triggerRef }: HeroScrubProps) {
   );
 }
 
-function seek(video: HTMLVideoElement, time: number): Promise<void> {
-  return new Promise((resolve) => {
-    const onSeeked = () => {
+function seek(video: HTMLVideoElement, time: number, timeoutMs: number): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const cleanup = () => {
+      clearTimeout(timer);
       video.removeEventListener("seeked", onSeeked);
+    };
+    const onSeeked = () => {
+      cleanup();
       resolve();
     };
+    const timer = setTimeout(() => {
+      cleanup();
+      reject(new Error("seek-timeout"));
+    }, timeoutMs);
     video.addEventListener("seeked", onSeeked);
     video.currentTime = time;
   });

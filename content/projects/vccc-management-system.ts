@@ -2,7 +2,7 @@ import type { Project } from "@/types";
 
 export const vcccManagementSystem: Project = {
   id: "vccc-management-system",
-  index: "04",
+  index: "06",
   title: "VCCC Management System",
   subtitle: "Church Ministry & QR Delegate Platform",
   category: "Client Project",

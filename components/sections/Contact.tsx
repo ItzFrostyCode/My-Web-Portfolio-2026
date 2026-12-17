@@ -88,17 +88,17 @@ export function Contact() {
                   viewport={{ once: true, margin: "-15%" }}
                   transition={{ duration: 0.6, delay: 0.3 + index * 0.05 }}
                 >
-                  <div>
+                  <div className="min-w-0">
                     <p className="font-mono text-xs uppercase tracking-widest text-cream-dim">
                       {item.label}
                     </p>
-                    <p className="mt-1 text-cream transition-colors group-hover:text-emerald-glow">
+                    <p className="mt-1 text-cream transition-colors [overflow-wrap:anywhere] group-hover:text-emerald-glow">
                       {item.value}
                     </p>
                   </div>
                   <ExternalLink
                     size={18}
-                    className="flex-shrink-0 text-cream-dim transition-all group-hover:text-emerald-glow group-hover:translate-x-1 group-hover:-translate-y-1"
+                    className="ml-3 flex-shrink-0 text-cream-dim transition-all group-hover:text-emerald-glow group-hover:translate-x-1 group-hover:-translate-y-1"
                   />
                 </motion.a>
               ))}
