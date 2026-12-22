@@ -5,6 +5,7 @@ export const vcccManagementSystem: Project = {
   index: "06",
   title: "VCCC Management System",
   subtitle: "Church Ministry & QR Delegate Platform",
+  tagline: "Every delegate, one scan away.",
   category: "Client Project",
   role: "Full-Stack Web Developer",
   status: "Production / Live",

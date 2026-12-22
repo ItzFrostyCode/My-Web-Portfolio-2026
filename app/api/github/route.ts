@@ -59,7 +59,7 @@ export async function GET(req: NextRequest) {
       totalContributions,
       weeks,
     });
-  } catch (error) {
+  } catch {
     return NextResponse.json({ error: "Error parsing GitHub data" }, { status: 500 });
   }
 }

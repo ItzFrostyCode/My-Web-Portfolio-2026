@@ -5,6 +5,7 @@ export const securelend: Project = {
   index: "08",
   title: "SecureLend",
   subtitle: "Personal Lending & Double-Entry Accounting Engine",
+  tagline: "Lending with books that always balance.",
   category: "Own Project",
   role: "Financial Systems Engineer & Java Developer",
   status: "Completed Desktop Application",

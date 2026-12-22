@@ -1,50 +1,50 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
-import { SmoothScroll } from "@/components/providers/SmoothScroll";
-import { Header } from "@/components/ui/Header";
+import { Inter, Plus_Jakarta_Sans } from "next/font/google";
+import { themeInitScript } from "@/lib/theme-script";
 import "./globals.css";
 
-const anton = localFont({
-  src: "./fonts/anton-latin-400-normal.woff2",
-  weight: "400",
-  variable: "--font-anton",
-  display: "swap",
-});
-
-const grotesk = localFont({
-  src: [
-    { path: "./fonts/space-grotesk-latin-400-normal.woff2", weight: "400" },
-    { path: "./fonts/space-grotesk-latin-500-normal.woff2", weight: "500" },
-    { path: "./fonts/space-grotesk-latin-700-normal.woff2", weight: "700" },
-  ],
-  variable: "--font-grotesk",
-  display: "swap",
-});
-
+// Monospace is only used for small numbers/labels, so it isn't preloaded.
 const jetbrains = localFont({
   src: "./fonts/jetbrains-mono-latin-400-normal.woff2",
   weight: "400",
   variable: "--font-jetbrains",
   display: "swap",
+  preload: false,
+});
+
+// New light theme: Plus Jakarta Sans for headings, Inter for everything else.
+const jakarta = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  weight: ["500", "600", "700"],
+  variable: "--font-jakarta",
+  display: "swap",
+});
+
+const inter = Inter({
+  subsets: ["latin"],
+  variable: "--font-inter",
+  display: "swap",
 });
 
 export const metadata: Metadata = {
-  title: "Joshua Arabejo — Aspiring Full-Stack Developer",
+  title: "Joshua Arabejo — Full-Stack Developer & UI/UX Designer",
   description:
-    "Aspiring Full-Stack Developer crafting modern, scalable, and user-focused digital experiences. BSIT student passionate about web applications, UI/UX, and clean architecture.",
+    "Hi, I'm Joshua — a BSIT student from Davao City who builds friendly websites and management systems that help small teams ditch the paperwork.",
   keywords: [
     "Joshua Arabejo",
-    "Aspiring Full-Stack Developer",
+    "Full-Stack Developer",
     "Web Developer",
+    "UI/UX Designer",
+    "Davao City",
     "Laravel",
-    "React",
     "Next.js",
     "Portfolio",
   ],
   openGraph: {
-    title: "Joshua Arabejo — Aspiring Full-Stack Developer",
+    title: "Joshua Arabejo — Full-Stack Developer & UI/UX Designer",
     description:
-      "Aspiring Full-Stack Developer crafting modern, scalable, and user-focused digital experiences.",
+      "Friendly websites and management systems, built with care in Davao City.",
     type: "website",
   },
   icons: {
@@ -59,24 +59,27 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#050505",
+  themeColor: "#F8FAF8",
   width: "device-width",
   initialScale: 1,
 };
-
-import { ScrollToTop } from "@/components/ui/ScrollToTop";
 
 export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${anton.variable} ${grotesk.variable} ${jetbrains.variable}`}>
+    <html
+      lang="en"
+      className={`${jetbrains.variable} ${jakarta.variable} ${inter.variable}`}
+      // data-theme is set by the inline script below before React hydrates.
+      suppressHydrationWarning
+    >
+      <head>
+        {/* Picks light/dark before the first paint, so there's no white flash. */}
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+      </head>
       {/* suppressHydrationWarning: browser extensions inject attributes (e.g. location="localhost") onto <body> before hydration. */}
-      <body className="grain bg-ink text-cream" suppressHydrationWarning>
-        <Header />
-        <SmoothScroll>{children}</SmoothScroll>
-        <ScrollToTop />
-      </body>
+      <body suppressHydrationWarning>{children}</body>
     </html>
   );
 }

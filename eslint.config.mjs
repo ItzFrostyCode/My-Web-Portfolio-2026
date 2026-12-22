@@ -12,6 +12,10 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Not part of the shipped site: Claude tooling, parked drafts, local design refs.
+    ".claude/**",
+    "_drafts/**",
+    "stitch_modern_clean_website_ui_ux/**",
   ]),
 ]);
 

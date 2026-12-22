@@ -42,3 +42,6 @@ next-env.d.ts
 
 # local tool logs
 .deep-copilot/
+
+# Local design references (not part of the site)
+/stitch_modern_clean_website_ui_ux/

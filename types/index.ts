@@ -3,7 +3,7 @@ export type ProjectCategory =
   | "Client Project"
   | "Own Project"
   | "School Project"
-  | "Ongoing Thesis";
+  | "Capstone Thesis";
 
 export interface ProjectMetric {
   value: string;
@@ -16,6 +16,8 @@ export interface Project {
   index: string;
   title: string;
   subtitle?: string;
+  /** Short hook shown big on the project's case-study page. */
+  tagline?: string;
   /** Omit to show no category badge on this card. */
   category?: ProjectCategory;
   description: string;

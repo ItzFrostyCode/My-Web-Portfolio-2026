@@ -1,21 +1,27 @@
 import type { Project } from "@/types";
 
+/**
+ * Facts checked against the finished thesis code
+ * (Sutura-Tailoring-Tracking-System/_thesis-archive/Bongo — Sutura_Client + Sutura_Server).
+ * Screenshots show the newer UI.
+ */
 export const sutura: Project = {
   id: "sutura",
   index: "01",
   title: "SUTURA",
-  subtitle: "A Web-Based Tailoring Shop Tracker System",
-  category: "Ongoing Thesis",
-  role: "Lead SaaS Architect & Full-Stack Developer",
-  status: "Capstone Approved / SaaS Version In Development",
+  subtitle: "A Web-Based Tailoring Shop and Garments Tracker System",
+  tagline: "From fitting to finished garment.",
+  category: "Capstone Thesis",
+  role: "Front-End Developer / UI/UX",
+  status: "Completed · Thesis Passed",
   description:
-    "BSIT capstone at STI College Davao, now being continued as a SaaS product — a multi-tenant platform that helps Davao City tailoring shops get discovered on a map, manage Basic / Pro / Premium subscriptions, record customer measurements, and track every order from placement to pickup, with dashboards for five user roles.",
+    "Our BSIT capstone thesis at STI College Davao — completed and passed. A web platform that helps Davao City tailoring shops get found on a map, run their shop on Basic, Pro, or Premium plans, keep customer measurements digital, and track every job order from placement to pickup, with dashboards for four user roles.",
   problem:
     "Tailoring shops in Davao City are hard to find online, and most still run on paper logbooks and text messages. Measurements get lost, customers keep asking \"is it ready yet?\", deposits and balances are tracked by memory, and owners have no clear view of sales, staff output, or outstanding payments.",
   solution:
-    "Built a full-stack, multi-tenant web platform: customers find verified shops through map and garment-based search and follow their order with a tracking code; shop owners run their storefront, services, branches, staff, and payments; and a system admin approves shops, verifies branch locations, and monitors subscriptions. Measurements, quotations, payments, SMS alerts, and audit logs all live in one system.",
+    "We built a web platform with four connected modules: customers search shops by garment type and location on a map, book appointments, and track their orders; shop owners manage their storefront, services, branches, staff, and subscription; tailoring staff record measurements and move jobs through production; and the system admin approves shop applications, verifies branch map locations, and monitors subscriptions and analytics.",
   funFact:
-    "Enforces a \"No Deposit, No Cut\" rule in code — an order can't enter production until its measurements are recorded and the required 50% / 100% payment is verified, even if someone tries to jump the status straight to a later stage.",
+    "The shop's payment rules live in the code, not just on the screen: \"No DP, No Cut\" blocks production until the required downpayment is paid (50% by default, or whatever the shop sets), and \"No Balance, No Claim\" holds pickup until the balance is settled — checked on the server too, not only on the Kanban board.",
   stack: [
     "Next.js 16",
     "React 19",
@@ -26,30 +32,29 @@ export const sutura: Project = {
     "Laravel Sanctum",
     "MySQL",
     "Leaflet Maps",
-    "Semaphore SMS",
-    "Cloudflare R2",
-    "Google OAuth",
     "Recharts",
+    "ExcelJS",
+    "face-api.js",
+    "Semaphore SMS",
+    "Google OAuth",
   ],
   image: "/media/projects/sutura-cover.jpg",
   demoImage: "/media/projects/sutura.jpg",
-  screenshots: [
-    "/media/projects/sutura.jpg"
-  ],
+  screenshots: ["/media/projects/sutura.jpg"],
   contributions: [
-    "Designed the multi-tenant Laravel 12 REST API (78 controllers, 60+ models) with Sanctum authentication and role-based access for System Admin, Shop Owner, Branch Manager, Tailor Staff, and Customer.",
-    "Built the shop onboarding flow: multi-step application with ID, selfie (face-match check), permits, and GCash proof of payment, then admin review — approve, request changes, or reject — which issues the shop login automatically.",
-    "Implemented Basic / Pro / Premium subscription plans with monthly or yearly billing, free trials, and plan limits that lock extra branches, staff, services, and designs until the owner upgrades.",
-    "Developed map-based shop discovery on Leaflet with garment, area, and specialization filters, admin-verified branch pins, shop profiles, and route directions for Davao City.",
-    "Engineered the order lifecycle — appointments, walk-in and online orders, versioned quotations, group/roster orders, repair-only pipeline, and a customer-facing tracking code — with the \"No Deposit, No Cut\" production gate.",
-    "Created versioned digital measurement profiles per customer and service, replacing paper logbooks and keeping every edit auditable.",
-    "Built the GCash proof-of-payment workflow (upload, lock, approve or reject), downpayment and balance ledgers, downloadable receipts, and an audit log of sensitive actions.",
-    "Wired up an SMS outbox with approval, per-shop daily caps, and a test-number allowlist, plus email notifications, so customers are alerted as their garment moves through production.",
-    "Delivered analytics dashboards for admins and shop owners — subscription activity, monthly sales, outstanding balances, and staff productivity — with Excel export, and Cloudflare R2 for shop and garment images.",
+    "My part: I built the Shop Owner module, then also took on the Customer/Guest and Tailoring Staff modules before the defense, so shop discovery, the map, and order tracking were fully delivered.",
+    "A Laravel 12 REST API — 305 API routes, 62 controllers, and 40 data models — with Sanctum logins and role-based access for the System Admin, Shop Owner, Tailoring Staff, and Customer.",
+    "Shop onboarding: a multi-step application with a valid ID, a selfie face-match check, business permits, and GCash proof of payment, reviewed by the admin before the shop goes live.",
+    "Basic, Pro, and Premium subscriptions with monthly or yearly billing, free trials, and plan limits that lock extra features until the shop upgrades.",
+    "Map-based shop discovery on Leaflet: search by garment type, filter by area and specialization, admin-verified branch pins, and directions within Davao City.",
+    "Job orders from appointments, walk-ins, roster orders, and repairs, moved through production on a Kanban board — design, pattern making, cutting, sewing, and QC — with an order tracking page for customers.",
+    "Digital measurement records per customer — their own, saved, or taken by the shop — replacing the paper logbook.",
+    "GCash and cash payments with downpayment and balance tracking, exportable receipts, and an audit log of sensitive actions.",
+    "SMS, email, and in-app notifications as garments move through production, plus Recharts analytics with Excel export for admins and shop owners.",
   ],
   metrics: [
-    { value: "5 Roles", label: "RBAC ARCHITECTURE", subtext: "Admin, Owner, Branch Manager, Staff & Customer" },
-    { value: "3 Tiers", label: "SUBSCRIPTION PLANS", subtext: "Basic, Pro & Premium with enforced plan limits" },
-    { value: "60+", label: "DATA MODELS", subtext: "Orders, payments, measurements, SMS & audit logs" }
-  ]
+    { value: "4 Roles", label: "USER ROLES", subtext: "System Admin, Shop Owner, Tailoring Staff & Customer" },
+    { value: "3 Plans", label: "SUBSCRIPTION TIERS", subtext: "Basic, Pro & Premium with plan limits" },
+    { value: "305", label: "API ROUTES", subtext: "62 controllers · 40 data models (Laravel 12)" },
+  ],
 };

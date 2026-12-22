@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* `dark:` utilities follow the site theme toggle (data-theme on <html>), not just the OS setting. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 @theme {
   --color-ink: #050505;
   --color-ink-soft: #0b0d0c;
@@ -10,15 +13,63 @@
   --color-cream-dim: #b8b2a4;
   --color-line: rgba(245, 240, 230, 0.08);
 
-  --font-display: var(--font-anton), "Anton", sans-serif;
-  --font-body: var(--font-grotesk), "Space Grotesk", sans-serif;
+  /* Light theme (new design) — green primary */
+  --color-paper: #f8faf8;
+  --color-surface: #ffffff;
+  --color-surface-low: #f1f5f2;
+  --color-graphite: #111514;
+  --color-muted: #535c57;
+  --color-faint: #7b847f;
+  --color-outline: #e3e8e4;
+  --color-leaf: #16a34a;
+  --color-leaf-deep: #166534;
+  --color-leaf-soft: #dcfce7;
+  --color-tint-mint: #dff5e6;
+  --color-tint-sage: #edf2ee;
+  --color-tint-lime: #eef7d6;
+  --color-tint-sky: #dceef6;
+  --color-tint-peach: #fbe7d8;
+  --color-tint-sand: #f5efe1;
+  --color-tint-blue: #e8f0fe;
+  --color-sky-deep: #1d4ed8;
+
+  --font-head: var(--font-jakarta), "Plus Jakarta Sans", sans-serif;
+  --font-ui: var(--font-inter), "Inter", sans-serif;
+
+  --font-display: var(--font-head);
+  --font-body: var(--font-ui);
   --font-mono: var(--font-jetbrains), "JetBrains Mono", monospace;
 }
 
 html {
-  background: var(--color-ink);
-  color: var(--color-cream);
+  background: var(--color-paper);
   scroll-behavior: auto; /* Lenis owns scrolling */
+}
+/* Dark mode: swap the light theme's colour tokens (every utility follows automatically). */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-paper: #0b100e;
+  --color-surface: #121916;
+  --color-surface-low: #19221e;
+  --color-graphite: #e8efea;
+  --color-muted: #a3aea8;
+  --color-faint: #78837d;
+  --color-outline: #26312c;
+  --color-leaf-deep: #4ade80;
+  --color-leaf-soft: #153222;
+  --color-tint-mint: #13281c;
+  --color-tint-sage: #172019;
+  --color-tint-lime: #1c2614;
+  --color-tint-sky: #112231;
+  --color-tint-peach: #2b1d14;
+  --color-tint-sand: #26221a;
+  --color-tint-blue: #131e33;
+  --color-sky-deep: #3b82f6;
+}
+html { transition: background-color 0.3s ease; }
+
+html:has(.theme-dark) {
+  background: var(--color-ink);
 }
 
 html.lenis,
@@ -38,7 +89,9 @@ html.lenis body {
 body {
   font-family: var(--font-body);
   -webkit-font-smoothing: antialiased;
-  overflow-x: hidden;
+  /* clip (not hidden): hides sideways overflow without turning <body> into a scroll box,
+     so the sticky header keeps working while the mobile menu locks page scroll. */
+  overflow-x: clip;
 }
 
 ::selection {
@@ -153,6 +206,61 @@ body {
 :focus-visible {
   outline: 2px solid var(--color-emerald-glow);
   outline-offset: 3px;
+}
+.theme-light :focus-visible {
+  outline-color: var(--color-leaf);
+}
+.theme-light ::selection {
+  background: var(--color-leaf-soft);
+  color: var(--color-leaf-deep);
+}
+
+/* ---------- Light theme helpers ---------- */
+.theme-light h1,
+.theme-light h2,
+.theme-light h3 {
+  font-family: var(--font-head);
+}
+.theme-light section[id] { scroll-margin-top: 84px; }
+.text-balance { text-wrap: balance; }
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.text-pretty { text-wrap: pretty; }
+
+/* Wave headline: letters ripple in on load, then lift toward the pointer */
+@keyframes letter-wave {
+  0% { opacity: 0; transform: translateY(0.55em); }
+  45% { opacity: 1; transform: translateY(-0.16em); }
+  72% { transform: translateY(0.04em); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+.wave-letter {
+  display: inline-block;
+  will-change: transform;
+  transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+  animation: letter-wave 0.9s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation-delay: calc(0.15s + var(--i, 0) * 0.035s);
+}
+
+/* Ribbed 3D shapes (Ways to work together cards) */
+@keyframes ribbed-z { to { transform: rotateZ(360deg); } }
+@keyframes ribbed-y { to { transform: rotateY(360deg); } }
+.ribbed-spin-z { animation: ribbed-z 26s linear infinite; }
+.ribbed-spin-y { animation: ribbed-y 22s linear infinite; }
+
+/* Soft breathing status dot */
+@keyframes soft-ping {
+  0% { transform: scale(1); opacity: 0.55; }
+  80%, 100% { transform: scale(2.4); opacity: 0; }
+}
+.status-dot { position: relative; }
+.status-dot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background: inherit;
+  animation: soft-ping 2.2s cubic-bezier(0, 0, 0.2, 1) infinite;
 }
 
 /* Utility: GPU hint for animated nodes */

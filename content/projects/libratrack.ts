@@ -5,6 +5,7 @@ export const libratrack: Project = {
   index: "05",
   title: "LibraTrack",
   subtitle: "Automated Overdue Fine & Borrowing Portal",
+  tagline: "Borrowing without the paper logbook.",
   category: "School Project",
   role: "Lead Java Swing Developer",
   status: "Completed Academic Work",

@@ -5,6 +5,7 @@ export const tobbieLlenadoFinancialAdvisor: Project = {
   index: "03",
   title: "Financial Advisor",
   subtitle: "Personal Brand & Inquiry Website for a Manulife Advisor",
+  tagline: "Plan for the people who count on you.",
   category: "Client Project",
   role: "Full-Stack Developer & Designer",
   status: "Completed / Pending Launch",

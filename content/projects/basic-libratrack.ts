@@ -5,6 +5,7 @@ export const basicLibratrack: Project = {
   index: "09",
   title: "Basic LibraTrack",
   subtitle: "C# WinForms & MySQL Desktop Library Database System",
+  tagline: "A library database, kept simple.",
   category: "School Project",
   role: "Database Architect & Full-Stack C# Developer",
   status: "Completed Academic Work",

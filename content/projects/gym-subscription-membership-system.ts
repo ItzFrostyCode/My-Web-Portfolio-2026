@@ -5,6 +5,7 @@ export const gymSubscriptionMembershipSystem: Project = {
   index: "04",
   title: "Gym Subscription Membership System",
   subtitle: "Desktop Gym Operations & Expiry Portal",
+  tagline: "Memberships that keep track of themselves.",
   category: "School Project",
   role: "Lead Desktop Developer",
   status: "Completed School Project",

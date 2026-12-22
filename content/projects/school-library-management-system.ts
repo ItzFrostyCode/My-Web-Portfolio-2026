@@ -5,6 +5,7 @@ export const schoolLibraryManagementSystem: Project = {
   index: "07",
   title: "School Library Management System",
   subtitle: "Automated Overdue Fine & Borrowing System",
+  tagline: "Fines that calculate themselves.",
   category: "School Project",
   role: "Java Systems Architect",
   status: "Completed School Work",
