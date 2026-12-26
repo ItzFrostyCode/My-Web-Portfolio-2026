@@ -1,8 +1,8 @@
-import { ArrowUpRight, Check, Quote } from "lucide-react";
+import { ArrowUpRight, Check } from "lucide-react";
 import { collaborate } from "@/content/site";
-import { testimonials } from "@/content/testimonials";
 import { Reveal } from "./Reveal";
 import { RibbedShape } from "./RibbedShape";
+import { TestimonialQuote } from "./TestimonialQuote";
 
 const TONE = {
   green: { card: "bg-tint-mint", check: "bg-leaf", button: "hover:bg-leaf-deep", line: "border-leaf/15" },
@@ -10,8 +10,6 @@ const TONE = {
 } as const;
 
 export function Collaborate() {
-  const t = testimonials[0];
-
   return (
     <section id="collaborate" className="mx-auto max-w-[1200px] border-t border-outline px-6 py-16 lg:px-10 lg:py-24">
       <Reveal>
@@ -24,17 +22,23 @@ export function Collaborate() {
         {collaborate.map((c, i) => (
           <Reveal key={c.eyebrow} delay={i * 0.1} className="h-full">
             <article className={`group relative flex h-full flex-col overflow-hidden rounded-[28px] p-7 sm:p-9 ${TONE[c.tone].card}`}>
-              <div className="pointer-events-none absolute right-3 top-3 origin-top-right scale-[0.72] sm:right-6 sm:top-6 sm:scale-100">
-                <RibbedShape variant={c.shape} tone={c.tone} size={150} />
-              </div>
-              <div className="relative mb-6 pr-28 sm:pr-40">
-                <p className="text-[15px] font-medium">{c.eyebrow}</p>
-                <p className="mt-2 font-head text-[44px] font-semibold leading-none tracking-[-0.035em] sm:text-[52px]">
-                  {c.big}
-                  <span className="ml-1.5 align-middle font-ui text-[14px] font-normal tracking-normal text-muted">
-                    {c.unit}
-                  </span>
-                </p>
+              {/* Text on the left, 3D shape on the right — side by side, so they never overlap.
+                  The shape box and the big word shrink together on narrow cards. */}
+              <div className="relative mb-6 flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="text-[15px] font-medium">{c.eyebrow}</p>
+                  <p className="mt-2 font-head text-[34px] font-semibold leading-none tracking-[-0.035em] sm:text-[52px] md:text-[44px] lg:text-[52px]">
+                    {c.big}
+                    <span className="ml-1.5 inline-block whitespace-nowrap align-middle font-ui text-[14px] font-normal tracking-normal text-muted">
+                      {c.unit}
+                    </span>
+                  </p>
+                </div>
+                <div className="pointer-events-none relative h-[84px] w-[84px] shrink-0 sm:h-[150px] sm:w-[150px] md:h-[96px] md:w-[96px] lg:h-[120px] lg:w-[120px] xl:h-[150px] xl:w-[150px]">
+                  <div className="absolute left-0 top-0 origin-top-left scale-[0.56] sm:scale-100 md:scale-[0.64] lg:scale-[0.8] xl:scale-100">
+                    <RibbedShape variant={c.shape} tone={c.tone} size={150} />
+                  </div>
+                </div>
               </div>
               <p className={`relative mb-7 border-b pb-7 text-[15px] leading-relaxed text-muted sm:pr-28 ${TONE[c.tone].line}`}>{c.body}</p>
               <p className="mb-3 text-[14px] font-semibold">{c.listTitle}</p>
@@ -62,25 +66,9 @@ export function Collaborate() {
         ))}
       </div>
 
-      {t && (
-        <Reveal delay={0.1}>
-          <figure className="mt-6 flex flex-col gap-6 rounded-[28px] border border-outline bg-surface p-7 sm:flex-row sm:items-center sm:p-9">
-            <Quote className="h-8 w-8 shrink-0 text-leaf" />
-            <blockquote className="flex-1 text-[17px] leading-relaxed sm:text-[19px]">
-              &ldquo;{t.quote}&rdquo;
-            </blockquote>
-            <figcaption className="shrink-0 sm:w-56 sm:border-l sm:border-outline sm:pl-6">
-              <p className="text-[14px] font-semibold">{t.author}</p>
-              <p className="text-[13px] text-muted">{t.organization}</p>
-              {t.metric && (
-                <p className="mt-2 inline-flex rounded-full bg-leaf-soft px-3 py-1 text-[12px] font-semibold text-leaf-deep">
-                  {t.metric}
-                </p>
-              )}
-            </figcaption>
-          </figure>
-        </Reveal>
-      )}
+      <Reveal delay={0.1}>
+        <TestimonialQuote className="mt-6" />
+      </Reveal>
     </section>
   );
 }

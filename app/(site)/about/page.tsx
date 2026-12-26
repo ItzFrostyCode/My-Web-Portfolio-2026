@@ -41,7 +41,7 @@ export default function AboutPage() {
                 Who I Am
               </h1>
               <p className="mb-8 max-w-md text-[16px] leading-relaxed text-muted sm:text-[17px]">{aboutIntro.lead}</p>
-              <div className="flex flex-nowrap gap-2 sm:gap-3">
+              <div className="flex flex-wrap gap-2 sm:gap-3">
                 <Link
                   href="#contact"
                   className="inline-flex items-center gap-1.5 rounded-full bg-graphite whitespace-nowrap px-4 py-2.5 text-[13px] sm:px-5 sm:py-3 sm:text-[14px] font-medium text-paper transition hover:bg-leaf-deep"

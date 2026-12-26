@@ -17,7 +17,7 @@ type FilterId = string;
  * Project cards with filters — used on the Portfolio page (all projects)
  * and on Home (`limit` shows the first few, then a link to the full portfolio).
  */
-export function WorkCatalog({ limit }: { limit?: number }) {
+export function WorkCatalog({ limit, filters = true }: { limit?: number; filters?: boolean }) {
   const [filter, setFilter] = useState<FilterId>("all");
   const count = (f: FilterId) =>
     projects.filter((p) => {
@@ -31,32 +31,34 @@ export function WorkCatalog({ limit }: { limit?: number }) {
 
   return (
     <>
-      {/* One row: swipeable on phones, wraps normally on wider screens */}
-      <div
-        className="no-scrollbar -mx-6 mb-10 flex gap-2 overflow-x-auto px-6 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0"
-        role="group"
-        aria-label="Filter projects"
-      >
-        {FILTERS.map((f) => {
-          const on = filter === f.id;
-          return (
-            <button
-              key={f.id}
-              type="button"
-              aria-pressed={on}
-              onClick={(e) => {
-                setFilter(f.id);
-                e.currentTarget.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
-              }}
-              className={`shrink-0 whitespace-nowrap rounded-full px-4 py-2 text-[13px] font-medium transition-colors ${
-                on ? "bg-graphite text-paper" : "bg-surface-low text-muted hover:bg-leaf-soft hover:text-leaf-deep"
-              }`}
-            >
-              {f.label} <span className={on ? "text-paper/60" : "text-faint"}>({count(f.id)})</span>
-            </button>
-          );
-        })}
-      </div>
+      {/* One row: swipeable on phones, wraps normally on wider screens. Hidden on the Home preview. */}
+      {filters && (
+        <div
+          className="no-scrollbar -mx-6 mb-10 flex gap-2 overflow-x-auto px-6 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0"
+          role="group"
+          aria-label="Filter projects"
+        >
+          {FILTERS.map((f) => {
+            const on = filter === f.id;
+            return (
+              <button
+                key={f.id}
+                type="button"
+                aria-pressed={on}
+                onClick={(e) => {
+                  setFilter(f.id);
+                  e.currentTarget.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+                }}
+                className={`shrink-0 whitespace-nowrap rounded-full px-4 py-2 text-[13px] font-medium transition-colors ${
+                  on ? "bg-graphite text-paper" : "bg-surface-low text-muted hover:bg-leaf-soft hover:text-leaf-deep"
+                }`}
+              >
+                {f.label} <span className={on ? "text-paper/60" : "text-faint"}>({count(f.id)})</span>
+              </button>
+            );
+          })}
+        </div>
+      )}
 
       <motion.div layout className="grid grid-cols-1 gap-6 md:grid-cols-2">
         {/* initial={false}: cards are visible straight from the HTML on first load (no waiting for JS);

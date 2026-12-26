@@ -40,7 +40,7 @@ export default function ServicesPage() {
               I build responsive websites, management systems, and web or desktop apps — designed first, so
               they&apos;re easy for your team and your customers to use.
             </p>
-            <div className="flex flex-nowrap gap-2 sm:gap-3">
+            <div className="flex flex-wrap gap-2 sm:gap-3">
               <Link
                 href="/contact"
                 className="inline-flex items-center gap-1.5 rounded-full bg-graphite whitespace-nowrap px-4 py-2.5 text-[13px] sm:px-5 sm:py-3 sm:text-[14px] font-medium text-paper transition hover:bg-leaf-deep"

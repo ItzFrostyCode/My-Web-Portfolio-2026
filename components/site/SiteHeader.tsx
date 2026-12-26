@@ -60,7 +60,7 @@ function ServiceCard({ s, here }: { s: (typeof servicePages)[number]; here: bool
       <div className="flex flex-1 items-start justify-between gap-2 p-4">
         <span>
           <span className="block text-[15px] font-semibold text-graphite">{s.title}</span>
-          <span className="mt-0.5 block text-[12.5px] leading-snug text-muted">{s.short}</span>
+          <span className="mt-0.5 line-clamp-2 text-[12.5px] leading-snug text-muted">{s.short}</span>
         </span>
         <ArrowUpRight className="mt-0.5 h-4 w-4 shrink-0 text-faint transition-colors group-hover:text-leaf-deep" />
       </div>
@@ -82,7 +82,7 @@ function ServiceRow({ s, here }: { s: (typeof servicePages)[number]; here: boole
       </span>
       <span className="min-w-0 flex-1">
         <span className={`block text-[15px] font-semibold ${here ? "text-leaf-deep" : "text-graphite"}`}>{s.title}</span>
-        <span className="block text-[12.5px] leading-snug text-muted">{s.short}</span>
+        <span className="line-clamp-2 text-[12.5px] leading-snug text-muted">{s.short}</span>
       </span>
       <ArrowUpRight className="h-4 w-4 shrink-0 text-faint group-hover:text-leaf-deep" />
     </Link>
@@ -104,12 +104,17 @@ export function SiteHeader() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  // The link you just clicked, highlighted right away while its page loads
+  // (otherwise a slow load feels like the click did nothing).
+  const [pendingHref, setPendingHref] = useState<string | null>(null);
+
   // Close menus whenever the page changes (reset during render, not in an effect).
   const [lastPath, setLastPath] = useState(pathname);
   if (pathname !== lastPath) {
     setLastPath(pathname);
     setMenu(false);
     setOpen(false);
+    setPendingHref(null);
   }
 
   useEffect(() => {
@@ -119,12 +124,14 @@ export function SiteHeader() {
     return () => window.removeEventListener("keydown", onKey);
   }, [menu]);
 
-  const isActive = (n: NavItem) => (n.href === "/" ? pathname === "/" : pathname.startsWith(n.href));
+  const current = pendingHref ?? pathname;
+  const isActive = (n: NavItem) => (n.href === "/" ? current === "/" : current.startsWith(n.href));
   const onNav = (n: NavItem) => () => {
     setOpen(false);
     setMenu(false);
     // Clicking the page you're already on just glides back to the top.
     if (pathname === n.href) scrollToSection("top");
+    else setPendingHref(n.href);
   };
 
   const openMenu = () => {

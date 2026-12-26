@@ -1,21 +1,16 @@
 import type { Metadata } from "next";
-import { Award, Calendar, MapPin, Maximize2, Medal, Trophy, Users } from "lucide-react";
+import { Award, Calendar, MapPin, Maximize2, Users } from "lucide-react";
 import { achievements } from "@/content/achievements";
 import { Reveal, Rise } from "@/components/site/Reveal";
 import { Shot } from "@/components/site/Shot";
 import { ContactCta } from "@/components/site/ContactCta";
+import { RANK_STYLE } from "@/components/site/rank-style";
 
 export const metadata: Metadata = {
   title: "Achievements — Joshua Arabejo",
   description:
     "Competition wins and recognitions: two-time UI/UX Design Champion at STI College Davao and 2nd Runner Up in Codefest.",
 };
-
-const RANK_STYLE = {
-  Champion: { Icon: Trophy, badge: "bg-[#fef3c7] text-[#92400e]", ring: "bg-[#fde68a]" },
-  "1st Runner Up": { Icon: Medal, badge: "bg-[#e5e7eb] text-[#374151]", ring: "bg-[#d1d5db]" },
-  "2nd Runner Up": { Icon: Medal, badge: "bg-[#fde2cf] text-[#9a3412]", ring: "bg-[#fdba74]" },
-} as const;
 
 export default function AchievementsPage() {
   const champions = achievements.filter((a) => a.rank === "Champion").length;

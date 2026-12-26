@@ -69,7 +69,7 @@ export default async function ServiceDetailPage({ params }: Props) {
               {s.title}
             </h1>
             <p className="mb-8 max-w-lg text-[17px] leading-relaxed text-muted">{s.heroIntro}</p>
-            <div className="flex flex-nowrap gap-2 sm:gap-3">
+            <div className="flex flex-wrap gap-2 sm:gap-3">
               <Link
                 href="/contact"
                 className="inline-flex items-center gap-1.5 rounded-full bg-graphite whitespace-nowrap px-4 py-2.5 text-[13px] sm:px-5 sm:py-3 sm:text-[14px] font-medium text-paper transition hover:bg-leaf-deep"
@@ -95,7 +95,7 @@ export default async function ServiceDetailPage({ params }: Props) {
         </div>
 
         {/* Section tabs */}
-        <nav aria-label="On this page" className="mt-14 flex items-center justify-center gap-1 sm:gap-4">
+        <nav aria-label="On this page" className="mt-14 grid grid-cols-3 gap-1 sm:flex sm:items-center sm:justify-center sm:gap-4">
           <span className="hidden h-px flex-1 bg-outline sm:block" />
           {[
             { href: "#overview", label: "Overview", Icon: Eye },
@@ -105,9 +105,9 @@ export default async function ServiceDetailPage({ params }: Props) {
             <a
               key={href}
               href={href}
-              className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-2 text-[13px] font-medium text-muted transition-colors hover:bg-leaf-soft hover:text-leaf-deep sm:gap-2 sm:px-4 sm:text-[14px]"
+              className="inline-flex min-w-0 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-2 py-2 text-[12.5px] font-medium text-muted transition-colors hover:bg-leaf-soft hover:text-leaf-deep sm:gap-2 sm:px-4 sm:text-[14px]"
             >
-              <Icon className="h-4 w-4" /> {label}
+              <Icon className="hidden h-4 w-4 sm:block" aria-hidden="true" /> {label}
             </a>
           ))}
           <span className="hidden h-px flex-1 bg-outline sm:block" />

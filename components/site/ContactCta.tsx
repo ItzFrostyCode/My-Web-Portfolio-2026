@@ -18,7 +18,7 @@ export function ContactCta({
       <Reveal>
         <div className="relative overflow-hidden rounded-[28px] sm:rounded-[36px]">
           <LiquidGradient fadeLeft />
-          <div className="relative px-7 py-16 sm:px-14 sm:py-24 lg:px-20 lg:py-28">
+          <div className="relative px-5 py-16 sm:px-14 sm:py-24 lg:px-20 lg:py-28">
             <div className="mb-6 flex items-start gap-2.5">
               <span className="status-dot mt-[5px] h-2 w-2 shrink-0 rounded-full bg-leaf" aria-hidden="true" />
               <span className="text-[12px] font-semibold uppercase leading-snug tracking-[0.1em] sm:text-[13px]">
@@ -45,7 +45,7 @@ export function ContactCta({
               </a>
               <a
                 href={`mailto:${contact.email}`}
-                className="border-b border-graphite pb-1 text-[16px] font-medium transition-colors hover:border-leaf-deep hover:text-leaf-deep"
+                className="max-w-full border-b border-graphite pb-1 text-[14px] font-medium [overflow-wrap:anywhere] transition-colors hover:border-leaf-deep hover:text-leaf-deep sm:text-[16px]"
               >
                 {contact.email}
               </a>

@@ -7,6 +7,8 @@ export interface Achievement {
   id: string;
   rank: "Champion" | "1st Runner Up" | "2nd Runner Up";
   title: string;
+  /** Short name for small cards (Home preview). Says which event, so two UI/UX wins don't look the same. */
+  short: string;
   event: string;
   organizer: string;
   date: string;
@@ -23,6 +25,7 @@ export const achievements: Achievement[] = [
     id: "uiux-champion-college-fair",
     rank: "Champion",
     title: "UI/UX Competition",
+    short: "College Fair UI/UX Competition",
     event: "Academic Event · College Fair, S.Y. 2026–2027",
     organizer: "STI College Davao",
     date: "2026",
@@ -34,6 +37,7 @@ export const achievements: Achievement[] = [
     id: "codefest-2nd-runner-up",
     rank: "2nd Runner Up",
     title: "Codefest — Tagisan ng Talino 2024–25",
+    short: "Codefest: Tagisan ng Talino",
     event: "Local Level Competition · Certificate of Academic Excellence",
     organizer: "STI College Davao",
     date: "March 6, 2025",
@@ -46,6 +50,7 @@ export const achievements: Achievement[] = [
     id: "uiux-champion-college-week",
     rank: "Champion",
     title: "UI/UX Design",
+    short: "College Week UI/UX Design",
     event: "College Week",
     organizer: "STI College Davao",
     date: "December 11, 2024",

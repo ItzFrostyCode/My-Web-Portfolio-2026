@@ -36,7 +36,7 @@ export function ProjectCard({
           </span>
         )}
         <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 bg-gradient-to-t from-paper/85 via-paper/50 to-transparent px-6 pb-5 pt-10 sm:px-7 sm:pb-6">
-          <Heading className="min-w-0 truncate font-head text-[22px] font-semibold tracking-[-0.02em] sm:text-[26px]">
+          <Heading className="min-w-0 line-clamp-2 text-balance font-head text-[22px] font-semibold leading-[1.1] tracking-[-0.02em] sm:text-[26px] md:text-[20px] lg:text-[26px]">
             {title}
           </Heading>
           <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-surface shadow-sm transition-all duration-300 group-hover:bg-leaf group-hover:text-white">

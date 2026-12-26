@@ -60,8 +60,11 @@ export function WaveHeadline({ lines, className = "" }: { lines: Line[]; classNa
     };
     const onMove = (e: PointerEvent) => {
       const r = h.getBoundingClientRect();
-      px = e.clientX - r.left;
-      py = e.clientY - r.top;
+      // Pointer is in screen pixels; letter centers are in layout pixels. They differ when the
+      // page is zoomed (see the 1440px+ zoom in globals.css), so convert between them.
+      const scale = r.width ? h.offsetWidth / r.width : 1;
+      px = (e.clientX - r.left) * scale;
+      py = (e.clientY - r.top) * scale;
       inside = true;
       schedule();
     };

@@ -3,7 +3,7 @@ import { ArrowUpRight } from "lucide-react";
 import { Reveal } from "./Reveal";
 import { WorkCatalog } from "./WorkCatalog";
 
-/** Home's portfolio section — the same cards & service filters as /portfolio, first 4 projects. */
+/** Home's portfolio preview: the first 4 project cards (filters live on /portfolio). */
 export function Work() {
   return (
     <section id="work" className="mx-auto max-w-[1200px] border-t border-outline px-6 py-16 lg:px-10 lg:py-24">
@@ -11,9 +11,9 @@ export function Work() {
         <div>
           <div className="mb-4 flex items-center gap-2">
             <span className="h-2 w-2 rounded-full bg-leaf" aria-hidden="true" />
-            <span className="text-[12px] font-semibold uppercase tracking-[0.08em] text-muted">Things I&apos;ve built</span>
+            <span className="text-[12px] font-semibold uppercase tracking-[0.08em] text-muted">Portfolio</span>
           </div>
-          <h2 className="text-[34px] font-semibold leading-[1.08] tracking-[-0.03em] sm:text-[52px]">Portfolio</h2>
+          <h2 className="text-[34px] font-semibold leading-[1.08] tracking-[-0.03em] sm:text-[52px]">Things I&apos;ve built</h2>
           <p className="mt-3 max-w-md text-[15px] leading-relaxed text-muted">
             Real projects for real people — a student council, a church, a financial advisor, and a few shops
             going digital.
@@ -26,7 +26,7 @@ export function Work() {
           Full portfolio <ArrowUpRight className="h-4 w-4" />
         </Link>
       </Reveal>
-      <WorkCatalog limit={4} />
+      <WorkCatalog limit={4} filters={false} />
     </section>
   );
 }

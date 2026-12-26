@@ -86,6 +86,14 @@ html.lenis body {
   overflow: hidden;
 }
 
+/* Large desktop screens: show the whole site 10% bigger (same as browser zoom at 110%),
+   so 100% zoom already feels right. Tablets and phones are unchanged. */
+@media (min-width: 1440px) {
+  html {
+    zoom: 1.1;
+  }
+}
+
 body {
   font-family: var(--font-body);
   -webkit-font-smoothing: antialiased;
