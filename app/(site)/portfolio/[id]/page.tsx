@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowUpRight, Code2, Quote, Sparkles } from "lucide-react";
+import { imageMeta } from "@/content/image-meta";
 import { projects } from "@/content/projects";
 import { projectPalettes } from "@/content/project-palettes";
 import { caseStudyTaglines, teamProjects } from "@/content/case-studies";
@@ -12,6 +13,8 @@ import { Shot } from "@/components/site/Shot";
 import { ProjectToc } from "@/components/site/ProjectToc";
 import { ContactCta } from "@/components/site/ContactCta";
 import { ProjectCard } from "@/components/site/ProjectCard";
+import { TechStack } from "@/components/site/TechStack";
+import { DeliveryList } from "@/components/site/DeliveryList";
 
 /**
  * One case-study template for every project, filled from content/projects.
@@ -24,7 +27,10 @@ type Props = { params: Promise<{ id: string }> };
 const FEEDBACK_FOR: Record<string, string> = { "ssc-sti-college-davao": "1" };
 
 const clean = (t: string) => t.replace("\n", " ");
-const firstSentence = (t: string) => t.match(/^.*?[.!?](\s|$)/)?.[0].trim() ?? t;
+const ratioOf = (src: string) => {
+  const m = imageMeta[src];
+  return m ? m.width / m.height : 16 / 10;
+};
 
 export function generateStaticParams() {
   return projects.map((p) => ({ id: p.id }));
@@ -39,14 +45,26 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 function SectionHead({ n, label, title, lead }: { n: string; label: string; title: string; lead?: string }) {
   return (
-    <div className="mb-10">
-      <p className="mb-4 text-[12px] font-semibold uppercase tracking-[0.12em] text-leaf-deep">
+    <div className="mb-6 sm:mb-8">
+      <p className="mb-3 text-[12px] font-semibold uppercase tracking-[0.12em] text-leaf-deep">
         {n} / {label}
       </p>
-      <h2 className="text-[30px] font-semibold leading-[1.08] tracking-[-0.04em] sm:text-balance sm:text-[52px] lg:text-[60px]">
+      <h2 className="text-balance text-[28px] font-semibold leading-[1.1] tracking-[-0.035em] sm:text-[44px] lg:text-[52px]">
         {title}
       </h2>
-      {lead && <p className="mt-6 max-w-3xl text-[18px] leading-relaxed text-muted sm:text-[20px]">{lead}</p>}
+      {lead && <p className="mt-4 max-w-3xl text-pretty text-[16px] leading-[1.7] text-muted sm:mt-5 sm:text-[18px]">{lead}</p>}
+    </div>
+  );
+}
+
+/** A screenshot on its soft tint, with the same breathing room on every side. */
+function Stage({ src, alt, tint, sizes, priority }: { src: string; alt: string; tint: string; sizes: string; priority?: boolean }) {
+  return (
+    <div className={`rounded-[24px] p-5 sm:rounded-[32px] sm:p-10 lg:p-14 ${tint}`}>
+      {/* Tall full-page captures are capped in height so they don't take over a phone screen. */}
+      <div className="relative mx-auto max-h-[560px] w-full max-w-[920px]" style={{ aspectRatio: String(ratioOf(src)) }}>
+        <Shot fit src={src} alt={alt} sizes={sizes} priority={priority} />
+      </div>
     </div>
   );
 }
@@ -58,14 +76,15 @@ export default async function ProjectPage({ params }: Props) {
 
   const p = projects[index];
   const m = workMeta[p.id];
+  const tint = m?.tint ?? "bg-tint-sage";
   const title = clean(p.title);
   const kind = m?.kind === "desktop" ? "Desktop app" : "Web app";
-  const tagline = caseStudyTaglines[p.id] ?? p.subtitle ?? title;
+  const tagline = caseStudyTaglines[p.id] ?? `${title} at a glance.`;
   const palette = projectPalettes[p.id] ?? [];
   const feedback = testimonials.find((t) => t.id === FEEDBACK_FOR[p.id]);
-  const deliveries = p.features?.length ? p.features : p.contributions ?? [];
-  const extras = p.features?.length ? p.contributions ?? [] : [];
-  const images = [...new Set([p.image, p.demoImage, ...(p.screenshots ?? [])].filter(Boolean) as string[])];
+  const deliveries = [...(p.features?.length ? p.features : []), ...(p.contributions ?? [])];
+  // The cover already sits in the hero, so the "What I built" gallery only shows the other screens.
+  const moreShots = [...new Set([p.demoImage, ...(p.screenshots ?? [])].filter(Boolean) as string[])].filter((src) => src !== p.image);
   const more = [1, 2].map((k) => projects[(index + k) % projects.length]);
   const we = teamProjects.has(p.id) ? "we" : "I";
 
@@ -79,37 +98,40 @@ export default async function ProjectPage({ params }: Props) {
     { id: "feedback", label: "Feedback", show: !!feedback },
     { id: "behind", label: "Behind the build", show: !!p.funFact || !!p.website || !!p.github },
   ].filter((s) => s.show);
+  const toc = sections.map(({ id: sid, label }) => ({ id: sid, label }));
   const num = (sid: string) => String(sections.findIndex((s) => s.id === sid) + 1).padStart(2, "0");
+
+  const pill =
+    "inline-flex h-11 items-center gap-1.5 whitespace-nowrap rounded-full px-5 text-[14px] font-medium transition";
 
   return (
     <main>
       {/* Top bar */}
       <div className="mx-auto max-w-[1200px] px-6 lg:px-10">
-        <div className="flex items-center justify-between border-b border-outline py-4 text-[14px]">
-          <span className="text-muted">
-            Case study / {p.category ?? kind}
-          </span>
-          <Link href="/portfolio" className="inline-flex items-center gap-1 border-b border-graphite/40 pb-0.5 hover:border-leaf hover:text-leaf-deep">
+        <div className="flex items-center justify-between gap-4 border-b border-outline py-3 text-[13px] sm:py-4 sm:text-[14px]">
+          <span className="min-w-0 truncate text-muted">Case study / {p.category ?? kind}</span>
+          <Link
+            href="/portfolio"
+            className="inline-flex shrink-0 items-center gap-1 border-b border-graphite/40 pb-0.5 hover:border-leaf hover:text-leaf-deep"
+          >
             Back to portfolio <ArrowUpRight className="h-3.5 w-3.5" />
           </Link>
         </div>
       </div>
 
       {/* Title */}
-      <section className="mx-auto max-w-[1200px] px-6 pb-8 pt-12 lg:px-10 lg:pt-16">
+      <section className="mx-auto max-w-[1200px] px-6 pt-8 sm:pt-12 lg:px-10 lg:pt-16">
         <Rise>
-          <p className="mb-6 text-[13px] font-semibold uppercase tracking-[0.14em]">
+          <p className="mb-4 text-[12px] font-semibold uppercase tracking-[0.14em] text-leaf-deep sm:mb-6 sm:text-[13px]">
             {kind} · {p.category ?? "Project"}
           </p>
-          <div className="grid grid-cols-1 items-end gap-8 lg:grid-cols-12">
-            <h1 className="lg:col-span-7">
-              <span className="font-head text-[56px] font-semibold leading-[0.95] tracking-[-0.05em] sm:text-[88px] lg:text-[104px]">
-                {title}
-              </span>
-              <span aria-hidden="true" className="ml-1 inline-block h-[0.16em] w-[0.16em] bg-leaf align-baseline text-[56px] sm:text-[88px] lg:text-[104px]" />
+          <div className="grid grid-cols-1 items-end gap-4 sm:gap-6 lg:grid-cols-12 lg:gap-8">
+            <h1 className="text-balance font-head text-[44px] font-semibold leading-[0.98] tracking-[-0.05em] min-[400px]:text-[50px] sm:text-[80px] lg:col-span-7 lg:text-[96px]">
+              {title}
+              <span aria-hidden="true" className="ml-1 inline-block h-[0.16em] w-[0.16em] bg-leaf align-baseline" />
             </h1>
             {p.subtitle && (
-              <p className="text-balance font-head text-[24px] font-medium leading-snug tracking-[-0.02em] sm:text-[30px] lg:col-span-5 lg:pb-3">
+              <p className="text-balance font-head text-[19px] font-medium leading-snug tracking-[-0.02em] text-muted sm:text-[24px] lg:col-span-5 lg:pb-3 lg:text-[26px]">
                 {p.subtitle}
               </p>
             )}
@@ -117,265 +139,227 @@ export default async function ProjectPage({ params }: Props) {
         </Rise>
       </section>
 
-      {/* Hero card */}
-      <section className="mx-auto max-w-[1200px] px-6 lg:px-10">
-        <Rise>
-          <div className={`relative overflow-hidden rounded-[32px] ${m?.tint ?? "bg-tint-sage"}`}>
-            <span aria-hidden="true" className="absolute -right-[18%] -top-[30%] h-[150%] w-[75%] rounded-full bg-surface/50" />
-            <div className="relative grid grid-cols-1 items-center gap-10 p-8 sm:p-12 lg:grid-cols-12 lg:p-16">
-              <div className="lg:col-span-5">
-                <p className="mb-8 text-[14px] font-medium">
-                  {title} / {p.category ?? kind}
-                </p>
-                <p className="mb-8 text-balance font-head text-[44px] font-semibold leading-[0.98] tracking-[-0.045em] sm:text-[60px]">
-                  {tagline}
-                </p>
-                <p className="mb-8 max-w-sm text-[16px] leading-relaxed text-graphite/70">{firstSentence(p.description)}</p>
-                <p className="text-[12px] font-semibold uppercase tracking-[0.12em]">
-                  {p.stack.slice(0, 3).join(" / ")}
-                </p>
-              </div>
-              <div className="relative h-[260px] sm:h-[380px] lg:col-span-7 lg:h-[460px]">
-                <Shot fit src={p.image} alt={`${title} preview`} sizes="(min-width: 1024px) 700px, 92vw" priority />
-              </div>
-            </div>
-          </div>
+      {/* Hero screenshot + quick facts */}
+      <section className="mx-auto max-w-[1200px] px-6 pt-8 sm:pt-12 lg:px-10">
+        <Rise delay={0.08}>
+          <Stage src={p.image} alt={`${title} preview`} tint={tint} sizes="(min-width: 1024px) 920px, 90vw" priority />
         </Rise>
-
-        {/* Meta row */}
-        <Reveal>
-          <dl className="grid grid-cols-2 gap-x-6 gap-y-8 border-b border-outline py-10 lg:grid-cols-4">
-            {[
-              { k: "Project", v: `${p.category ?? kind} · ${kind}` },
-              { k: "My role", v: p.role },
-              { k: "Built with", v: p.stack.slice(0, 4).join(" · ") },
-              { k: "Status", v: p.status },
-            ]
-              .filter((x) => x.v)
-              .map((x) => (
-                <div key={x.k}>
-                  <dt className="mb-2 text-[12px] font-semibold uppercase tracking-[0.12em] text-muted">{x.k}</dt>
-                  <dd className="text-[17px] leading-snug">{x.v}</dd>
-                </div>
-              ))}
-          </dl>
-        </Reveal>
+        <dl className="grid grid-cols-2 gap-x-6 gap-y-6 py-8 sm:py-10 md:grid-cols-4">
+          {[
+            { k: "Project", v: p.category ?? "Personal project" },
+            { k: "Platform", v: kind },
+            { k: "My role", v: p.role },
+            { k: "Status", v: p.status },
+          ]
+            .filter((x) => x.v)
+            .map((x) => (
+              <div key={x.k} className="min-w-0">
+                <dt className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-muted sm:text-[12px]">{x.k}</dt>
+                <dd className="text-[15px] leading-snug sm:text-[17px]">{x.v}</dd>
+              </div>
+            ))}
+        </dl>
       </section>
 
-      {/* Sidebar + sections */}
-      <div className="mx-auto grid max-w-[1200px] grid-cols-1 gap-12 px-6 py-16 lg:grid-cols-12 lg:px-10 lg:py-24">
-        <aside className="hidden lg:col-span-3 lg:block">
-          <div className="sticky top-28">
-            <ProjectToc sections={sections.map(({ id: sid, label }) => ({ id: sid, label }))} />
-          </div>
-        </aside>
+      {/* Sections: sticky chips on phones/tablets, sidebar on desktop */}
+      <div>
+        <div className="sticky top-[72px] z-30 lg:hidden">
+          <ProjectToc sections={toc} variant="bar" />
+        </div>
 
-        <div className="space-y-28 lg:col-span-9">
-          {/* Overview */}
-          <section id="overview">
-            <Reveal>
-              <SectionHead n={num("overview")} label="Overview" title={`${title} at a glance.`} lead={p.description} />
-            </Reveal>
-            {p.metrics && p.metrics.length > 0 && (
-              <div className="grid grid-cols-1 gap-8 sm:grid-cols-3">
-                {p.metrics.slice(0, 3).map((mt, i) => (
-                  <Reveal key={mt.label} delay={i * 0.06}>
-                    <div className="border-t border-outline pt-6">
-                      <p className="mb-6 text-[13px] text-leaf-deep">{String(i + 1).padStart(2, "0")}</p>
-                      <p className="mb-2 font-head text-[32px] font-semibold leading-none tracking-[-0.03em]">{mt.value}</p>
-                      <p className="text-[12px] font-semibold uppercase tracking-[0.1em]">{mt.label}</p>
-                      {mt.subtext && <p className="mt-1 text-[14.5px] leading-relaxed text-muted">{mt.subtext}</p>}
-                    </div>
-                  </Reveal>
-                ))}
-              </div>
-            )}
-          </section>
+        <div className="mx-auto grid max-w-[1200px] grid-cols-1 gap-12 px-6 pb-16 pt-12 sm:pb-20 sm:pt-16 lg:grid-cols-12 lg:border-t lg:border-outline lg:px-10 lg:py-20">
+          <aside className="hidden lg:col-span-3 lg:block">
+            <div className="sticky top-28">
+              <ProjectToc sections={toc} />
+            </div>
+          </aside>
 
-          {/* Problem */}
-          {p.problem && (
-            <section id="problem">
+          <div className="min-w-0 space-y-16 sm:space-y-20 lg:col-span-9 lg:space-y-24">
+            {/* Overview */}
+            <section id="overview">
               <Reveal>
-                <SectionHead n={num("problem")} label="The problem" title="What needed fixing." lead={p.problem} />
+                <SectionHead n={num("overview")} label="Overview" title={tagline} lead={p.description} />
               </Reveal>
-            </section>
-          )}
-
-          {/* What I built + screens */}
-          {p.solution && (
-            <section id="built">
-              <Reveal>
-                <SectionHead n={num("built")} label={`What ${we} built`} title="The answer, built end to end." lead={p.solution} />
-              </Reveal>
-              <Reveal>
-                <div className={`rounded-[28px] p-6 sm:p-10 ${m?.tint ?? "bg-tint-sage"}`}>
-                  <div
-                    className={`grid items-center gap-6 ${
-                      images.length === 1 ? "grid-cols-1" : images.length === 2 ? "grid-cols-1 sm:grid-cols-2" : "grid-cols-2 lg:grid-cols-3"
-                    }`}
-                  >
-                    {images.map((src, i) => (
-                      <figure key={src} className="flex flex-col items-center gap-3">
-                        <div
-                          className={`relative w-full ${
-                            images.length === 1 ? "h-[260px] sm:h-[420px] lg:h-[500px]" : "h-[220px] sm:h-[300px]"
-                          }`}
-                        >
-                          <Shot fit src={src} alt={`${title} screen ${i + 1}`} sizes="(min-width: 1024px) 760px, 92vw" />
-                        </div>
-                        {images.length > 1 && <figcaption className="text-[13px] text-muted">Screen {String(i + 1).padStart(2, "0")}</figcaption>}
-                      </figure>
-                    ))}
-                  </div>
-                </div>
-              </Reveal>
-            </section>
-          )}
-
-          {/* Key deliveries */}
-          {deliveries.length > 0 && (
-            <section id="deliveries">
-              <Reveal>
-                <SectionHead n={num("deliveries")} label="Key deliveries" title="What it can do." />
-              </Reveal>
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                {deliveries.slice(0, 4).map((d, i) => (
-                  <Reveal key={d} delay={(i % 2) * 0.06} className="h-full">
-                    <div className="h-full rounded-[24px] bg-surface-low p-7">
-                      <p className="mb-5 text-[13px] text-leaf-deep">{String(i + 1).padStart(2, "0")}</p>
-                      <p className="text-[16px] leading-relaxed">{d}</p>
-                    </div>
-                  </Reveal>
-                ))}
-              </div>
-              {[...deliveries.slice(4), ...extras].length > 0 && (
-                <div className="mt-12 grid grid-cols-1 gap-x-8 gap-y-10 md:grid-cols-3">
-                  {[...deliveries.slice(4), ...extras].map((d, i) => (
-                    <Reveal key={d} delay={(i % 3) * 0.05}>
-                      <div className="border-t border-outline pt-6">
-                        <p className="mb-4 text-[13px] text-leaf-deep">{String(i + 5).padStart(2, "0")}</p>
-                        <p className="text-[15px] leading-relaxed text-muted">{d}</p>
-                      </div>
-                    </Reveal>
-                  ))}
-                </div>
-              )}
-            </section>
-          )}
-
-          {/* Visual system */}
-          {(palette.length > 0 || p.stack.length > 0) && (
-            <section id="visual">
-              <Reveal>
-                <SectionHead
-                  n={num("visual")}
-                  label="Visual system"
-                  title="Colors & tools."
-                  lead="The main colors pulled from the interface, and the tools it was built with."
-                />
-              </Reveal>
-              {palette.length > 0 && (
+              {p.metrics && p.metrics.length > 0 && (
                 <Reveal>
-                  <div className="mb-10 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
-                    {palette.map((c, i) => (
-                      <div key={c}>
-                        <div className="mb-3 h-24 rounded-2xl ring-1 ring-black/10" style={{ background: c }} />
-                        <p className="text-[14px] font-medium">Color {String(i + 1).padStart(2, "0")}</p>
-                        <p className="font-mono text-[12px] uppercase text-muted">{c}</p>
-                      </div>
-                    ))}
-                  </div>
-                </Reveal>
-              )}
-              <Reveal>
-                <div className="rounded-[24px] bg-surface-low p-7 sm:p-8">
-                  <p className="mb-4 text-[12px] font-semibold uppercase tracking-[0.12em] text-muted">Built with</p>
-                  <ul className="flex flex-wrap gap-2">
-                    {p.stack.map((t) => (
-                      <li key={t} className="rounded-full border border-outline bg-surface px-3.5 py-1.5 text-[13.5px] font-medium">
-                        {t}
+                  <ul className="grid grid-cols-1 sm:grid-cols-3 sm:gap-6">
+                    {p.metrics.slice(0, 3).map((mt) => (
+                      <li key={mt.label} className="flex items-center gap-5 border-t border-outline py-4 sm:block sm:pb-0 sm:pt-6">
+                        <p className="min-w-[4.5rem] shrink-0 font-head text-[30px] font-semibold leading-none tracking-[-0.03em] sm:mb-3 sm:text-[40px]">
+                          {mt.value}
+                        </p>
+                        <div className="min-w-0">
+                          <p className="text-[12px] font-semibold uppercase tracking-[0.1em]">{mt.label}</p>
+                          {mt.subtext && <p className="mt-1 text-[14px] leading-relaxed text-muted">{mt.subtext}</p>}
+                        </div>
                       </li>
                     ))}
                   </ul>
-                </div>
-              </Reveal>
-            </section>
-          )}
-
-          {/* Feedback */}
-          {feedback && (
-            <section id="feedback">
-              <Reveal>
-                <SectionHead n={num("feedback")} label="Feedback" title="What they said." />
-              </Reveal>
-              <Reveal>
-                <figure className="rounded-[28px] border border-outline bg-surface p-8 sm:p-10">
-                  <Quote className="mb-5 h-8 w-8 text-leaf" />
-                  <blockquote className="mb-6 text-[19px] leading-relaxed">&ldquo;{feedback.quote}&rdquo;</blockquote>
-                  <figcaption>
-                    <p className="font-semibold">{feedback.author}</p>
-                    <p className="text-[14px] text-muted">
-                      {feedback.organization}
-                      {feedback.metric ? ` · ${feedback.metric}` : ""}
-                    </p>
-                  </figcaption>
-                </figure>
-              </Reveal>
-            </section>
-          )}
-
-          {/* Behind the build */}
-          {(p.funFact || p.website || p.github) && (
-            <section id="behind">
-              <Reveal>
-                <SectionHead n={num("behind")} label="Behind the build" title="A little extra." />
-              </Reveal>
-              {p.funFact && (
-                <Reveal>
-                  <p className="mb-8 flex items-start gap-3 rounded-[24px] bg-tint-sand p-7 text-[17px] leading-relaxed">
-                    <Sparkles className="mt-1 h-5 w-5 shrink-0 text-[#b45309]" />
-                    {p.funFact}
-                  </p>
                 </Reveal>
               )}
-              <div className="flex flex-nowrap gap-2 sm:gap-3">
-                {p.website && (
-                  <a href={p.website} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-full bg-graphite whitespace-nowrap px-4 py-2.5 text-[13px] sm:px-5 sm:py-3 sm:text-[14px] font-medium text-paper transition hover:bg-leaf-deep">
-                    Visit website <ArrowUpRight className="h-4 w-4" />
-                  </a>
-                )}
-                {p.github && (
-                  <a href={p.github} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-full border border-outline bg-surface whitespace-nowrap px-4 py-2.5 text-[13px] sm:px-5 sm:py-3 sm:text-[14px] font-medium transition hover:border-leaf hover:text-leaf-deep">
-                    <Code2 className="h-4 w-4" /> View code
-                  </a>
-                )}
-                <Link href="/contact" className="inline-flex items-center gap-1.5 rounded-full border border-outline bg-surface whitespace-nowrap px-4 py-2.5 text-[13px] sm:px-5 sm:py-3 sm:text-[14px] font-medium transition hover:border-leaf hover:text-leaf-deep">
-                  <span className="sm:hidden">Ask about it</span>
-                  <span className="hidden sm:inline">Ask about this project</span>
-                </Link>
-              </div>
             </section>
-          )}
+
+            {/* Problem */}
+            {p.problem && (
+              <section id="problem">
+                <Reveal>
+                  <SectionHead n={num("problem")} label="The problem" title="What needed fixing." lead={p.problem} />
+                </Reveal>
+              </section>
+            )}
+
+            {/* What I built (+ extra screens, if any) */}
+            {p.solution && (
+              <section id="built">
+                <Reveal>
+                  <SectionHead n={num("built")} label={`What ${we} built`} title="The answer, built end to end." lead={p.solution} />
+                </Reveal>
+                {moreShots.length === 1 && (
+                  <Reveal>
+                    <Stage src={moreShots[0]} alt={`${title} screen`} tint={tint} sizes="(min-width: 1024px) 820px, 90vw" />
+                  </Reveal>
+                )}
+                {moreShots.length > 1 && (
+                  <Reveal>
+                    <ul className="no-scrollbar -mx-6 flex snap-x snap-mandatory scroll-px-6 gap-4 overflow-x-auto px-6 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0">
+                      {moreShots.map((src, i) => (
+                        <li key={src} className="w-[85%] shrink-0 snap-start sm:w-auto">
+                          <Stage src={src} alt={`${title} screen ${i + 1}`} tint={tint} sizes="(min-width: 1024px) 420px, 80vw" />
+                        </li>
+                      ))}
+                    </ul>
+                  </Reveal>
+                )}
+              </section>
+            )}
+
+            {/* Key deliveries */}
+            {deliveries.length > 0 && (
+              <section id="deliveries">
+                <Reveal>
+                  <SectionHead n={num("deliveries")} label="Key deliveries" title="What it can do." />
+                </Reveal>
+                <Reveal>
+                  <DeliveryList items={deliveries} />
+                </Reveal>
+              </section>
+            )}
+
+            {/* Visual system */}
+            {(palette.length > 0 || p.stack.length > 0) && (
+              <section id="visual">
+                <Reveal>
+                  <SectionHead
+                    n={num("visual")}
+                    label="Visual system"
+                    title="Colors & tools."
+                    lead="The main colors pulled from the interface, and the tools behind it."
+                  />
+                </Reveal>
+                {palette.length > 0 && (
+                  <Reveal className="mb-10 sm:mb-12">
+                    <div className="flex h-16 overflow-hidden rounded-[18px] ring-1 ring-black/10 sm:h-24 sm:rounded-[22px]">
+                      {palette.map((c) => (
+                        <span key={c} className="flex-1" style={{ background: c }} />
+                      ))}
+                    </div>
+                    <ul className="mt-3 flex">
+                      {palette.map((c) => (
+                        <li key={c} className="min-w-0 flex-1 pr-1 font-mono text-[11px] uppercase text-muted sm:text-[12px]">
+                          {c}
+                        </li>
+                      ))}
+                    </ul>
+                  </Reveal>
+                )}
+                <Reveal>
+                  <p className="mb-5 text-[12px] font-semibold uppercase tracking-[0.12em] text-muted">Built with</p>
+                  <TechStack stack={p.stack} />
+                </Reveal>
+              </section>
+            )}
+
+            {/* Feedback */}
+            {feedback && (
+              <section id="feedback">
+                <Reveal>
+                  <SectionHead n={num("feedback")} label="Feedback" title="What they said." />
+                </Reveal>
+                <Reveal>
+                  <figure className="rounded-[24px] bg-surface-low p-6 sm:rounded-[28px] sm:p-10">
+                    <Quote className="mb-4 h-7 w-7 text-leaf" aria-hidden="true" />
+                    <blockquote className="mb-6 text-[17px] leading-relaxed sm:text-[19px]">&ldquo;{feedback.quote}&rdquo;</blockquote>
+                    <figcaption>
+                      <p className="font-semibold">{feedback.author}</p>
+                      <p className="text-[14px] text-muted">
+                        {feedback.organization}
+                        {feedback.metric ? ` · ${feedback.metric}` : ""}
+                      </p>
+                    </figcaption>
+                  </figure>
+                </Reveal>
+              </section>
+            )}
+
+            {/* Behind the build */}
+            {(p.funFact || p.website || p.github) && (
+              <section id="behind">
+                <Reveal>
+                  <SectionHead n={num("behind")} label="Behind the build" title="A little extra." />
+                </Reveal>
+                {p.funFact && (
+                  <Reveal>
+                    <p className="mb-6 flex items-start gap-3 rounded-[20px] bg-tint-sand p-5 text-[16px] leading-relaxed sm:mb-8 sm:rounded-[24px] sm:p-7 sm:text-[17px]">
+                      <Sparkles className="mt-1 h-5 w-5 shrink-0 text-[#b45309]" aria-hidden="true" />
+                      {p.funFact}
+                    </p>
+                  </Reveal>
+                )}
+                <div className="flex flex-wrap gap-2 sm:gap-3">
+                  {p.website && (
+                    <a href={p.website} target="_blank" rel="noreferrer" className={`${pill} bg-graphite text-paper hover:bg-leaf-deep`}>
+                      Visit website <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                    </a>
+                  )}
+                  {p.github && (
+                    <a href={p.github} target="_blank" rel="noreferrer" className={`${pill} border border-outline bg-surface hover:border-leaf hover:text-leaf-deep`}>
+                      <Code2 className="h-4 w-4" aria-hidden="true" /> View code
+                    </a>
+                  )}
+                  <Link href="/contact" className={`${pill} border border-outline bg-surface hover:border-leaf hover:text-leaf-deep`}>
+                    Ask about this project
+                  </Link>
+                </div>
+              </section>
+            )}
+          </div>
         </div>
       </div>
 
       {/* More work */}
-      <section className="mx-auto max-w-[1200px] border-t border-outline px-6 py-16 lg:px-10">
-        <div className="mb-10 flex items-end justify-between gap-6">
-          <div>
-            <p className="mb-2 text-[12px] font-semibold uppercase tracking-[0.12em] text-muted">Explore the work</p>
-            <h2 className="text-[30px] font-semibold tracking-[-0.03em] sm:text-[36px]">More from Joshua.</h2>
+      <section className="mx-auto max-w-[1200px] px-6 lg:px-10">
+        <div className="border-t border-outline py-12 sm:py-16">
+          <div className="mb-6 flex items-end justify-between gap-4 sm:mb-10">
+            <div className="min-w-0">
+              <p className="mb-2 text-[12px] font-semibold uppercase tracking-[0.12em] text-muted">Explore the work</p>
+              <h2 className="text-[26px] font-semibold leading-tight tracking-[-0.03em] sm:text-[36px]">More from Joshua.</h2>
+            </div>
+            <Link
+              href="/portfolio"
+              className="inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-graphite px-4 text-[13px] font-medium text-paper transition hover:bg-leaf-deep sm:h-11 sm:px-5 sm:text-[14px]"
+            >
+              Full portfolio <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
           </div>
-          <Link href="/portfolio" className="inline-flex items-center gap-1.5 rounded-full bg-graphite px-5 py-2.5 text-[14px] font-medium text-paper transition hover:bg-leaf-deep">
-            Full portfolio <ArrowUpRight className="h-4 w-4" />
-          </Link>
-        </div>
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-          {more.map((proj) => (
-            <Reveal key={proj.id}>
-              <ProjectCard project={proj} headingLevel="h3" />
-            </Reveal>
-          ))}
+          <Reveal>
+            <ul className="no-scrollbar -mx-6 flex snap-x snap-mandatory scroll-px-6 gap-4 overflow-x-auto px-6 md:mx-0 md:grid md:grid-cols-2 md:gap-6 md:overflow-visible md:px-0">
+              {more.map((proj) => (
+                <li key={proj.id} className="w-[84%] shrink-0 snap-start md:w-auto">
+                  <ProjectCard project={proj} headingLevel="h3" />
+                </li>
+              ))}
+            </ul>
+          </Reveal>
         </div>
       </section>
 
