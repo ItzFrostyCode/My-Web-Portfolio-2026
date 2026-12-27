@@ -125,13 +125,13 @@ export default async function ProjectPage({ params }: Props) {
           <p className="mb-4 text-[12px] font-semibold uppercase tracking-[0.14em] text-leaf-deep sm:mb-6 sm:text-[13px]">
             {kind} · {p.category ?? "Project"}
           </p>
-          <div className="grid grid-cols-1 items-end gap-4 sm:gap-6 lg:grid-cols-12 lg:gap-8">
-            <h1 className="text-balance font-head text-[44px] font-semibold leading-[0.98] tracking-[-0.05em] min-[400px]:text-[50px] sm:text-[80px] lg:col-span-7 lg:text-[96px]">
+          <div className="flex flex-col gap-4 sm:gap-6 lg:flex-row lg:items-end lg:justify-between lg:gap-10">
+            <h1 className="min-w-0 font-head text-[44px] font-semibold leading-[0.98] tracking-[-0.05em] min-[400px]:text-[50px] sm:text-[72px] lg:flex-1 lg:text-[72px] xl:text-[88px]">
               {title}
               <span aria-hidden="true" className="ml-1 inline-block h-[0.16em] w-[0.16em] bg-leaf align-baseline" />
             </h1>
             {p.subtitle && (
-              <p className="text-balance font-head text-[19px] font-medium leading-snug tracking-[-0.02em] text-muted sm:text-[24px] lg:col-span-5 lg:pb-3 lg:text-[26px]">
+              <p className="text-pretty font-head text-[19px] font-medium leading-snug tracking-[-0.02em] text-muted sm:text-[24px] lg:max-w-[320px] lg:shrink-0 lg:pb-2.5 lg:text-right lg:text-[24px] xl:max-w-[360px] xl:text-[26px]">
                 {p.subtitle}
               </p>
             )}

@@ -4,7 +4,7 @@ import type { Project } from "@/types";
 
 export const sscStiCollegeDavao: Project = {
   id: "ssc-sti-college-davao",
-  index: "02",
+  index: "03",
   title: "SSC STI COLLEGE\nDAVAO",
   subtitle: "Supreme Student Council Centralized Web Portal",
   tagline: "One home for every campus update.",

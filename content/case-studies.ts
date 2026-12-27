@@ -7,6 +7,7 @@ export const teamProjects = new Set<string>(["sutura"]);
  */
 export const caseStudyTaglines: Record<string, string> = {
   sutura: "From fitting to finished garment.",
+  "mercedes-amg-gt-showcase": "The art of performance.",
   "ssc-sti-college-davao": "One home for every campus update.",
   "tobbie-llenado-financial-advisor": "Plan for the people who count on you.",
   "gym-subscription-membership-system": "Memberships that keep track of themselves.",

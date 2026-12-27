@@ -1,5 +1,6 @@
 import type { Project } from "@/types";
 import { sutura } from "./sutura";
+import { mercedesAmgGtShowcase } from "./mercedes-amg-gt-showcase";
 import { sscStiCollegeDavao } from "./ssc-sti-college-davao";
 import { tobbieLlenadoFinancialAdvisor } from "./tobbie-llenado-financial-advisor";
 import { gymSubscriptionMembershipSystem } from "./gym-subscription-membership-system";
@@ -9,9 +10,10 @@ import { schoolLibraryManagementSystem } from "./school-library-management-syste
 import { securelend } from "./securelend";
 import { basicLibratrack } from "./basic-libratrack";
 
-// Display order: thesis first, then SSC, then Tobbie, then the rest.
+// Display order: SUTURA, Mercedes-AMG GT Coupé, SSC, Financial Advisor, then the rest.
 export const allProjects: Project[] = [
   sutura,
+  mercedesAmgGtShowcase,
   sscStiCollegeDavao,
   tobbieLlenadoFinancialAdvisor,
   gymSubscriptionMembershipSystem,
@@ -28,6 +30,7 @@ export function getProjectById(id: string): Project | undefined {
 
 export {
   sutura,
+  mercedesAmgGtShowcase,
   sscStiCollegeDavao,
   tobbieLlenadoFinancialAdvisor,
   gymSubscriptionMembershipSystem,

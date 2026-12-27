@@ -2,7 +2,7 @@ import type { Project } from "@/types";
 
 export const libratrack: Project = {
   id: "libratrack",
-  index: "05",
+  index: "06",
   title: "LibraTrack",
   subtitle: "Automated Overdue Fine & Borrowing Portal",
   tagline: "Borrowing without the paper logbook.",
