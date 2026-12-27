@@ -29,8 +29,8 @@ export function Hero() {
             className="rise-in text-pretty mb-9 max-w-[30rem] text-[17px] leading-[1.6] text-muted"
             style={{ "--d": "0.3s" } as React.CSSProperties}
           >
-            Hi, I&apos;m Joshua! I build clean, reliable websites and management systems for schools, churches, and
-            small businesses, so everyday work gets easier.
+            Hi, I&apos;m Joshua! I&apos;m a developer passionate about building user-friendly websites and reliable
+            systems that solve real-world problems.
           </p>
 
           <div className="rise-in flex flex-wrap items-center gap-3" style={{ "--d": "0.4s" } as React.CSSProperties}>
