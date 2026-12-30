@@ -19,6 +19,7 @@ export const workMeta: Record<
   { kind: "web" | "desktop"; client?: boolean; tint: string; tag: string; services: ServiceSlug[] }
 > = {
   sutura: { kind: "web", tint: "bg-tint-mint", tag: "Capstone thesis · Web app", services: ["web-development", "ui-ux-prototype"] },
+  "laundry-hub": { kind: "web", tint: "bg-tint-sky", tag: "Laundry shop platform · Live", services: ["web-development", "ui-ux-prototype"] },
   "mercedes-amg-gt-showcase": { kind: "web", tint: "bg-tint-sand", tag: "Automotive showcase · Live", services: ["web-development", "ui-ux-prototype"] },
   "ssc-sti-college-davao": { kind: "web", client: true, tint: "bg-tint-sky", tag: "Student council portal · Live", services: ["web-development"] },
   "tobbie-llenado-financial-advisor": { kind: "web", client: true, tint: "bg-tint-peach", tag: "Advisor website · Client", services: ["web-development", "ui-ux-prototype", "brand-identity"] },

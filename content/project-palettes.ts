@@ -2,6 +2,7 @@
 export const projectPalettes: Record<string, string[]> = {
   "basic-libratrack": ["#ffffff", "#0b467e", "#e1ebf2", "#c4c7cb", "#6c88a4"],
   "gym-subscription-membership-system": ["#ffffff", "#0b1428", "#bfc7c9"],
+  "laundry-hub": ["#e6f7f7", "#ffffff", "#087e8b", "#102a43", "#f5b942"],
   "libratrack": ["#ffffff", "#212429", "#8d889d"],
   "mercedes-amg-gt-showcase": ["#050505", "#1c1d20", "#85888d", "#f3f3f1", "#d71920"],
   "school-library-management-system": ["#ffffff", "#e0e1e5"],

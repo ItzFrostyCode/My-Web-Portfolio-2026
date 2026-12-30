@@ -2,7 +2,7 @@ import type { Project } from "@/types";
 
 export const tobbieLlenadoFinancialAdvisor: Project = {
   id: "tobbie-llenado-financial-advisor",
-  index: "04",
+  index: "05",
   title: "Financial Advisor",
   subtitle: "Personal Brand & Inquiry Website for a Manulife Advisor",
   tagline: "Plan for the people who count on you.",

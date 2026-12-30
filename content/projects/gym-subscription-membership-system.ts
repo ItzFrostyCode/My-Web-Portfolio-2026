@@ -2,7 +2,7 @@ import type { Project } from "@/types";
 
 export const gymSubscriptionMembershipSystem: Project = {
   id: "gym-subscription-membership-system",
-  index: "05",
+  index: "06",
   title: "Gym Subscription Membership System",
   subtitle: "Desktop Gym Operations & Expiry Portal",
   tagline: "Memberships that keep track of themselves.",

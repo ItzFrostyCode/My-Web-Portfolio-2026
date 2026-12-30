@@ -4,7 +4,7 @@ import type { Project } from "@/types";
 
 export const mercedesAmgGtShowcase: Project = {
   id: "mercedes-amg-gt-showcase",
-  index: "02",
+  index: "03",
   title: "Mercedes-AMG GT Coupé",
   subtitle: "Independent Cinematic Automotive Showcase",
   tagline: "The art of performance.",

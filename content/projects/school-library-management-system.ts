@@ -2,7 +2,7 @@ import type { Project } from "@/types";
 
 export const schoolLibraryManagementSystem: Project = {
   id: "school-library-management-system",
-  index: "08",
+  index: "09",
   title: "School Library Management System",
   subtitle: "Automated Overdue Fine & Borrowing System",
   tagline: "Fines that calculate themselves.",

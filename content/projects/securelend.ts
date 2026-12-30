@@ -2,7 +2,7 @@ import type { Project } from "@/types";
 
 export const securelend: Project = {
   id: "securelend",
-  index: "09",
+  index: "10",
   title: "SecureLend",
   subtitle: "Personal Lending & Double-Entry Accounting Engine",
   tagline: "Lending with books that always balance.",
