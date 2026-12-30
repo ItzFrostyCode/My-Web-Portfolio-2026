@@ -75,7 +75,7 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <head>
-        {/* Picks light/dark before the first paint, so there's no white flash. */}
+        {/* Applies light (default) or the visitor's saved dark choice before the first paint, so there's no flash. */}
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
       {/* suppressHydrationWarning: browser extensions inject attributes (e.g. location="localhost") onto <body> before hydration. */}
