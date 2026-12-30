@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowUpRight, Code2, Quote, Sparkles } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, Code2, Quote, Sparkles } from "lucide-react";
 import { imageMeta } from "@/content/image-meta";
 import { projects } from "@/content/projects";
 import { projectPalettes } from "@/content/project-palettes";
@@ -52,7 +52,8 @@ function SectionHead({ n, label, title, lead }: { n: string; label: string; titl
       <h2 className="text-balance text-[28px] font-semibold leading-[1.1] tracking-[-0.035em] sm:text-[44px] lg:text-[52px]">
         {title}
       </h2>
-      {lead && <p className="mt-4 max-w-3xl text-pretty text-[16px] leading-[1.7] text-muted sm:mt-5 sm:text-[18px]">{lead}</p>}
+      {/* pre-line: a blank line ("\n\n") in the content shows as a new paragraph. */}
+      {lead && <p className="mt-4 max-w-3xl whitespace-pre-line text-pretty text-[16px] leading-[1.7] text-muted sm:mt-5 sm:text-[18px]">{lead}</p>}
     </div>
   );
 }
@@ -103,28 +104,39 @@ export default async function ProjectPage({ params }: Props) {
 
   const pill =
     "inline-flex h-11 items-center gap-1.5 whitespace-nowrap rounded-full px-5 text-[14px] font-medium transition";
+  const isLive = !!p.website && !!p.status?.toLowerCase().includes("live");
+  const host = p.website ? new URL(p.website).hostname : null;
+
+  const websiteLink = p.website && (
+    <a href={p.website} target="_blank" rel="noreferrer" className={`${pill} bg-graphite text-paper hover:bg-leaf-deep`}>
+      Visit website <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+      <span className="sr-only">(opens in a new tab)</span>
+    </a>
+  );
+  const codeLink = p.github && (
+    <a href={p.github} target="_blank" rel="noreferrer" className={`${pill} border border-outline bg-surface hover:border-leaf hover:text-leaf-deep`}>
+      <Code2 className="h-4 w-4" aria-hidden="true" /> View code
+      <span className="sr-only">(opens in a new tab)</span>
+    </a>
+  );
 
   return (
     <main>
       {/* Top bar */}
       <div className="mx-auto max-w-[1200px] px-6 lg:px-10">
-        <div className="flex items-center justify-between gap-4 border-b border-outline py-3 text-[13px] sm:py-4 sm:text-[14px]">
-          <span className="min-w-0 truncate text-muted">Case study / {p.category ?? kind}</span>
+        <div className="border-b border-outline py-3 text-[13px] sm:py-4 sm:text-[14px]">
           <Link
             href="/portfolio"
-            className="inline-flex shrink-0 items-center gap-1 border-b border-graphite/40 pb-0.5 hover:border-leaf hover:text-leaf-deep"
+            className="inline-flex items-center gap-1.5 text-muted transition-colors hover:text-leaf-deep"
           >
-            Back to portfolio <ArrowUpRight className="h-3.5 w-3.5" />
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Back to portfolio
           </Link>
         </div>
       </div>
 
-      {/* Title */}
+      {/* Title + the project's links, so a live site is one click away without scrolling */}
       <section className="mx-auto max-w-[1200px] px-6 pt-8 sm:pt-12 lg:px-10 lg:pt-16">
         <Rise>
-          <p className="mb-4 text-[12px] font-semibold uppercase tracking-[0.14em] text-leaf-deep sm:mb-6 sm:text-[13px]">
-            {kind} · {p.category ?? "Project"}
-          </p>
           <div className="flex flex-col gap-4 sm:gap-6 lg:flex-row lg:items-end lg:justify-between lg:gap-10">
             <h1 className="min-w-0 font-head text-[44px] font-semibold leading-[0.98] tracking-[-0.05em] min-[400px]:text-[50px] sm:text-[72px] lg:flex-1 lg:text-[72px] xl:text-[88px]">
               {title}
@@ -136,6 +148,20 @@ export default async function ProjectPage({ params }: Props) {
               </p>
             )}
           </div>
+          {(websiteLink || codeLink) && (
+            <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3 sm:mt-8">
+              <div className="flex flex-wrap gap-2 sm:gap-3">
+                {websiteLink}
+                {codeLink}
+              </div>
+              {isLive && host && (
+                <p className="inline-flex min-w-0 items-center gap-2 text-[14px] text-muted">
+                  <span className="status-dot h-2 w-2 shrink-0 rounded-full bg-leaf" aria-hidden="true" />
+                  <span className="truncate">Live at {host}</span>
+                </p>
+              )}
+            </div>
+          )}
         </Rise>
       </section>
 
@@ -316,16 +342,8 @@ export default async function ProjectPage({ params }: Props) {
                   </Reveal>
                 )}
                 <div className="flex flex-wrap gap-2 sm:gap-3">
-                  {p.website && (
-                    <a href={p.website} target="_blank" rel="noreferrer" className={`${pill} bg-graphite text-paper hover:bg-leaf-deep`}>
-                      Visit website <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-                    </a>
-                  )}
-                  {p.github && (
-                    <a href={p.github} target="_blank" rel="noreferrer" className={`${pill} border border-outline bg-surface hover:border-leaf hover:text-leaf-deep`}>
-                      <Code2 className="h-4 w-4" aria-hidden="true" /> View code
-                    </a>
-                  )}
+                  {websiteLink}
+                  {codeLink}
                   <Link href="/contact" className={`${pill} border border-outline bg-surface hover:border-leaf hover:text-leaf-deep`}>
                     Ask about this project
                   </Link>
